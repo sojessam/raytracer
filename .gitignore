@@ -1,0 +1,33 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+
+# Compilation database symlink (if created at root)
+compile_commands.json
+
+# IDE / Editor directories
+.vscode/
+.zed/
+.idea/
+.cache/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Compiled binaries and objects
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Output renders
+*.ppm
+*.png
+*.jpg
+

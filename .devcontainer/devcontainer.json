@@ -1,0 +1,41 @@
+{
+  "name": "Raytracer C++20 Dev Container",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "cmake.configureOnOpen": true,
+        "cmake.generator": "Ninja",
+        "C_Cpp.intelliSenseEngine": "disabled",
+        "clangd.arguments": [
+          "--compile-commands-dir=${containerWorkspaceFolder}/build",
+          "--background-index",
+          "--clang-tidy"
+        ]
+      },
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-vscode.cmake-tools",
+        "twxs.cmake",
+        "vadimcn.vscode-lldb"
+      ]
+    },
+    "zed": {
+      "lsp": {
+        "clangd": {
+          "binary": {
+            "arguments": [
+              "--compile-commands-dir=build"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "postCreateCommand": "cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug",
+  "remoteUser": "vscode"
+}

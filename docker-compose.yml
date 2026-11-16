@@ -1,0 +1,11 @@
+services:
+  dev:
+    build:
+      context: .devcontainer
+      dockerfile: Dockerfile
+    volumes:
+      - .:/workspaces/raytracer
+    working_dir: /workspaces/raytracer
+    stdin_open: true
+    tty: true
+
