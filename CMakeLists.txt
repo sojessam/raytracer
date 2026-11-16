@@ -56,26 +56,24 @@ target_link_libraries(raytracer
 )
 
 # ------------------------------------------------------------------------------
-# Testing (GoogleTest + CTest)
+# Testing (Catch2 + CTest)
 # ------------------------------------------------------------------------------
 option(BUILD_TESTING "Build the unit test suite" ON)
 
 if(BUILD_TESTING)
     enable_testing()
 
-    # Use system-installed GTest if available (e.g., inside the Dev Container),
-    # otherwise fetch GoogleTest automatically via CMake FetchContent.
-    find_package(GTest QUIET)
-    if(NOT GTest_FOUND)
+    # Use system-installed Catch2 v3 if available, otherwise fetch via FetchContent.
+    find_package(Catch2 3 QUIET)
+    if(NOT Catch2_FOUND)
         include(FetchContent)
         FetchContent_Declare(
-            googletest
-            URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
-            DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+            Catch2
+            GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+            GIT_TAG v3.5.4
         )
-        # For Windows: Prevent overriding the parent project's compiler/linker settings
-        set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-        FetchContent_MakeAvailable(googletest)
+        FetchContent_MakeAvailable(Catch2)
+        list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
     endif()
 
     add_executable(raytracer_tests
@@ -85,11 +83,11 @@ if(BUILD_TESTING)
     target_link_libraries(raytracer_tests
         PRIVATE
             raytracer_core
-            GTest::gtest_main
+            Catch2::Catch2WithMain
             project_warnings
     )
 
-    include(GoogleTest)
-    gtest_discover_tests(raytracer_tests)
+    include(CTest)
+    include(Catch)
+    catch_discover_tests(raytracer_tests)
 endif()
-

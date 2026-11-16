@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build & Test (Dev Container)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run tests in Dev Container
+        run: |
+          docker compose run --rm dev sh -c "
+            cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug &&
+            cmake --build build &&
+            ctest --test-dir build --output-on-failure
+          "
+
