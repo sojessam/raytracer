@@ -28,6 +28,12 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+## Coding Style
+
+- All private member variables must have a `_` prefix (e.g., `_x`, `_y`, `_z`).
+- Do not use the `get` prefix for getters/accessors; it is redundant (e.g., use `x()` instead of `getX()`).
+- Test files must follow the Single Responsibility Principle (SRP): each class has its own dedicated test file in `tests/` (e.g., `tests/math/test_vector.cpp` for `Vector`).
+
 ## Architecture Decision Records (`docs/adr/`)
 
 - Our architecture decisions are in [`docs/adr/`](docs/adr/): read them before changing the build, the tools, or the test setup.

@@ -1,5 +1,5 @@
 #include "greeter.hpp"
-#include "vector.hpp"
+#include "math/vector.hpp"
 
 #include <iostream>
 
@@ -13,8 +13,8 @@ int main() {
   Vector v3 = v1.add(v2);
   Vector v4 = v1.sub(v2);
 
-  std::cout << "v3 (add): (" << v3.getX() << ", " << v3.getY() << ", " << v3.getZ() << ")\n";
-  std::cout << "v4 (sub): (" << v4.getX() << ", " << v4.getY() << ", " << v4.getZ() << ")\n";
+  std::cout << "v3 (add): (" << v3.x() << ", " << v3.y() << ", " << v3.z() << ")\n";
+  std::cout << "v4 (sub): (" << v4.x() << ", " << v4.y() << ", " << v4.z() << ")\n";
 
   return 0;
 }

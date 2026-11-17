@@ -8,10 +8,10 @@ public:
   Vector();
   Vector(double x, double y, double z);
 
-  // Getters (read-only access to encapsulated data)
-  double getX() const;
-  double getY() const;
-  double getZ() const;
+  // Accessors (read-only access to encapsulated data)
+  double x() const;
+  double y() const;
+  double z() const;
 
   // Operations
   Vector add(const Vector &other) const;
@@ -19,9 +19,9 @@ public:
 
 private:
   // Encapsulated data members
-  double m_x;
-  double m_y;
-  double m_z;
+  double _x;
+  double _y;
+  double _z;
 };
 
 } // namespace raytracer
