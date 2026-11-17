@@ -30,6 +30,7 @@ endif()
 # test runner to link against the exact same code.
 add_library(raytracer_core
     src/greeter.cpp
+    src/vector.cpp
 )
 
 target_include_directories(raytracer_core
@@ -78,6 +79,7 @@ if(BUILD_TESTING)
 
     add_executable(raytracer_tests
         tests/test_greeter.cpp
+        tests/test_vector.cpp
     )
 
     target_link_libraries(raytracer_tests
