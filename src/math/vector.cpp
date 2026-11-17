@@ -38,6 +38,10 @@ double Vector::length() const {
   return std::sqrt(dot(*this));
 }
 
+Vector Vector::normalised() const {
+  return *this * (1.0 / length());
+}
+
 Vector operator*(double scalar, const Vector &other) {
   return other * scalar;
 }

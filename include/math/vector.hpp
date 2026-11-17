@@ -22,6 +22,7 @@ public:
   // Methods
   double dot(const Vector &other) const;
   double length() const;
+  Vector normalised() const;
 
 private:
   // Encapsulated data members
