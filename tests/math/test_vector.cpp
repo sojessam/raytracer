@@ -49,3 +49,15 @@ TEST_CASE("Vector multiplication by vector", "[vector]") {
     REQUIRE(result.y() == 10.0);
     REQUIRE(result.z() == 18.0);
 }
+
+TEST_CASE("Ray equation O + t * D", "[vector]") {
+    raytracer::Vector O(0.0, 8.0, 0.0);
+    raytracer::Vector D(3.0, -4.0, 0.0);
+    double t = 2.0;
+
+    raytracer::Vector result = O + t * D;
+
+    REQUIRE(result.x() == 6.0);
+    REQUIRE(result.y() == 0.0);
+    REQUIRE(result.z() == 0.0);
+}
