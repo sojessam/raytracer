@@ -1,16 +1,21 @@
-## Summary
+## Description
 
-<!-- Briefly describe what this pull request changes and why. -->
+<!-- What does this PR change and why? -->
 
-## Related Issue
+## Type of change
 
-<!-- Link the issue this PR addresses, e.g., Closes #123 -->
+- [ ] Bug fix
+- [ ] New feature / implementation
+- [ ] Refactor (no behaviour change)
+- [ ] Docs / comments only
+- [ ] Build / tooling change
 
 ## Checklist
 
-- [ ] I have read [CONTRIBUTING.md](../CONTRIBUTING.md) and the ADRs in [`docs/adr/`](../docs/adr/).
-- [ ] This change follows TDD: unit tests were added or updated in `tests/`.
-- [ ] `make build` compiles with zero warnings.
-- [ ] `make test` passes all Catch2 / CTest unit tests.
-- [ ] This change does not violate any `Accepted` ADR in `docs/adr/` (or includes a new ADR with status `Proposed`).
+- [ ] `make test` passes locally
+- [ ] New behaviour is covered by a test (TDD — test written before implementation)
+- [ ] If this changes the build system, tooling, or test setup: a Proposed ADR has been written in `docs/adr/`
 
+## Related issues
+
+<!-- Closes # -->

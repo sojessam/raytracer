@@ -55,17 +55,20 @@ All new features and bug fixes in `raytracer_core` must be developed using **TDD
 
 Our architectural and tooling choices are documented in [`docs/adr/`](docs/adr/) using Michael Nygard's ADR format (`Title`, `Context`, `Decision`, `Status`, `Consequences`).
 
-- **Read existing ADRs first**: Before changing the build system, development tools, dependencies, or test setup, read the records in [`docs/adr/`](docs/adr/).
-- **Never go against an accepted ADR**: Pull requests that contradict an `Accepted` ADR without an accompanying proposal will not be merged.
-- **How to propose a change**: To introduce a new tool/dependency or supersede an existing decision, add a new file `docs/adr/NNNN-short-title.md` with `Status` set to **`Proposed`** and explain the alternatives in `Context` and downsides in `Consequences`.
-- **Never set an ADR to `Accepted` yourself**: Leave new ADRs as `Proposed` in your pull request; project maintainers will review and update the status to `Accepted`.
+Before changing the build system, tooling, or test setup:
+
+1. Read the existing ADRs to understand what was decided and why.
+2. Never act against an accepted ADR.
+3. If you believe a different approach is better, write a new ADR with status `Proposed` and open a discussion issue before making any changes.
+4. Do not set an ADR's status to `Accepted` yourself — that is the maintainer's decision.
 
 ---
 
 ## 5. Submitting a Pull Request
 
-1. Create a new branch for your change (`git checkout -b feat/short-description` or `fix/short-description`).
-2. Follow the TDD cycle and ensure `make build` and `make test` succeed with zero compiler warnings.
-3. If your change affects the build, tools, or architecture, include a `Proposed` ADR in `docs/adr/`.
-4. Open a Pull Request using the repository's Pull Request template. Continuous Integration (CI) will automatically build the project and run `ctest` inside the Dev Container.
+1. Fork the repository and create a branch from `main`.
+2. Make your changes following the TDD workflow above.
+3. Run `make test` and confirm all tests pass.
+4. Open a pull request against `main`. The PR template will prompt you for the information needed.
+5. CI will build the project and run the tests inside the Dev Container automatically. The PR cannot be merged until both pass.
 
