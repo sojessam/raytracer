@@ -13,9 +13,9 @@ public:
   double y() const;
   double z() const;
 
-  // Operations
-  Vector add(const Vector &other) const;
-  Vector sub(const Vector &other) const;
+  // Operators
+  Vector operator+(const Vector &other) const;
+  Vector operator-(const Vector &other) const;
 
 private:
   // Encapsulated data members

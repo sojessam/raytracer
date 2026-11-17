@@ -10,8 +10,8 @@ int main() {
 
   Vector v1(1, 2, 3);
   Vector v2(4, 5, 6);
-  Vector v3 = v1.add(v2);
-  Vector v4 = v1.sub(v2);
+  Vector v3 = v1 + v2;
+  Vector v4 = v1 - v2;
 
   std::cout << "v3 (add): (" << v3.x() << ", " << v3.y() << ", " << v3.z() << ")\n";
   std::cout << "v4 (sub): (" << v4.x() << ", " << v4.y() << ", " << v4.z() << ")\n";
