@@ -1,5 +1,7 @@
 #include "math/vector.hpp"
 
+#include <cmath>
+
 namespace raytracer {
 
 Vector::Vector() : _x(0.0), _y(0.0), _z(0.0) {}
@@ -26,6 +28,14 @@ Vector Vector::operator*(double scalar) const {
 
 Vector Vector::operator*(const Vector &other) const {
   return Vector(_x * other._x, _y * other._y, _z * other._z);
+}
+
+double Vector::dot(const Vector &other) const {
+  return _x * other._x + _y * other._y + _z * other._z;
+}
+
+double Vector::length() const {
+  return std::sqrt(dot(*this));
 }
 
 Vector operator*(double scalar, const Vector &other) {

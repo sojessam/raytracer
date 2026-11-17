@@ -19,6 +19,10 @@ public:
   Vector operator*(double scalar) const;
   Vector operator*(const Vector &other) const;
 
+  // Methods
+  double dot(const Vector &other) const;
+  double length() const;
+
 private:
   // Encapsulated data members
   double _x;

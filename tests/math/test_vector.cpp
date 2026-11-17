@@ -61,3 +61,35 @@ TEST_CASE("Ray equation O + t * D", "[vector]") {
     REQUIRE(result.y() == 0.0);
     REQUIRE(result.z() == 0.0);
 }
+
+TEST_CASE("Vector dot product", "[vector]") {
+    SECTION("(3, 4, 0).dot((4, 3, 0)) is 24") {
+        raytracer::Vector v1(3.0, 4.0, 0.0);
+        raytracer::Vector v2(4.0, 3.0, 0.0);
+        REQUIRE(v1.dot(v2) == 24.0);
+    }
+
+    SECTION("(3, 4, 0).dot((4, -3, 0)) is 0") {
+        raytracer::Vector v1(3.0, 4.0, 0.0);
+        raytracer::Vector v2(4.0, -3.0, 0.0);
+        REQUIRE(v1.dot(v2) == 0.0);
+    }
+
+    SECTION("(3, 4, 12).dot((4, 3, 1)) is 36") {
+        raytracer::Vector v1(3.0, 4.0, 12.0);
+        raytracer::Vector v2(4.0, 3.0, 1.0);
+        REQUIRE(v1.dot(v2) == 36.0);
+    }
+}
+
+TEST_CASE("Vector length", "[vector]") {
+    SECTION("(3, -4, 0).length() is 5") {
+        raytracer::Vector v(3.0, -4.0, 0.0);
+        REQUIRE(v.length() == 5.0);
+    }
+
+    SECTION("(3, 4, 12).length() is 13") {
+        raytracer::Vector v(3.0, 4.0, 12.0);
+        REQUIRE(v.length() == 13.0);
+    }
+}
