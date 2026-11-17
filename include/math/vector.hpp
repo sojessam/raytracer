@@ -16,6 +16,8 @@ public:
   // Operators
   Vector operator+(const Vector &other) const;
   Vector operator-(const Vector &other) const;
+  Vector operator*(double scalar) const;
+  Vector operator*(const Vector &other) const;
 
 private:
   // Encapsulated data members
@@ -23,5 +25,8 @@ private:
   double _y;
   double _z;
 };
+
+// Non-member operator for scalar * Vector (e.g., 2.0 * v)
+Vector operator*(double scalar, const Vector &other);
 
 } // namespace raytracer
