@@ -35,6 +35,7 @@ add_library(raytracer_core
     src/geometry/sphere.cpp
     src/render/camera.cpp
     src/render/colour.cpp
+    src/render/image.cpp
 )
 
 target_include_directories(raytracer_core
@@ -88,6 +89,7 @@ if(BUILD_TESTING)
         tests/geometry/test_sphere.cpp
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
+        tests/render/test_image.cpp
     )
 
     target_link_libraries(raytracer_tests

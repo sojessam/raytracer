@@ -4,6 +4,7 @@
 #include "math/vector.hpp"
 #include "render/camera.hpp"
 #include "render/colour.hpp"
+#include "render/image.hpp"
 
 #include <iostream>
 
@@ -12,6 +13,7 @@ int main() {
 
   using raytracer::Camera;
   using raytracer::Colour;
+  using raytracer::Image;
   using raytracer::Ray;
   using raytracer::Sphere;
   using raytracer::Vector;
@@ -43,6 +45,12 @@ int main() {
   }
 
   std::cout << colour.r() << " " << colour.g() << " " << colour.b() << '\n';
+
+  Image image(800, 600);
+  image.setPixel(400, 300, colour);
+  std::cout << "Image pixel (400, 300): " << image.pixel(400, 300).r() << ' '
+            << image.pixel(400, 300).g() << ' '
+            << image.pixel(400, 300).b() << '\n';
 
   return 0;
 }
