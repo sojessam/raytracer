@@ -84,6 +84,10 @@ if(BUILD_TESTING)
     add_executable(raytracer_tests
         tests/test_greeter.cpp
         tests/math/test_vector.cpp
+        tests/ray/test_ray.cpp
+        tests/geometry/test_sphere.cpp
+        tests/camera/test_camera.cpp
+        tests/render/test_colour.cpp
     )
 
     target_link_libraries(raytracer_tests

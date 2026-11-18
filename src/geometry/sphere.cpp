@@ -3,8 +3,6 @@
 
 namespace raytracer {
 
-Sphere::Sphere() : _center(), _radius(0.0) {}
-
 Sphere::Sphere(const Vector &center, double radius)
     : _center(center), _radius(radius) {}
 

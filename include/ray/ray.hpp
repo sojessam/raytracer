@@ -6,8 +6,7 @@ namespace raytracer {
 
 class Ray {
 public:
-  // Constructors
-  Ray();
+  // Constructor
   Ray(const Vector &origin, const Vector &direction);
 
   // Accessors

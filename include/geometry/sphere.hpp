@@ -7,8 +7,7 @@ namespace raytracer {
 
 class Sphere {
 public:
-  // Constructors
-  Sphere();
+  // Constructor
   Sphere(const Vector &center, double radius);
 
   // Accessors
