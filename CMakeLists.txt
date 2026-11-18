@@ -24,6 +24,27 @@ else()
 endif()
 
 # ------------------------------------------------------------------------------
+# Third-party dependencies
+# ------------------------------------------------------------------------------
+include(FetchContent)
+
+# LodePNG: Lightweight, dependency-free PNG encoder and decoder (pinned to commit 7b2893e)
+FetchContent_Declare(
+    lodepng
+    GIT_REPOSITORY https://github.com/lvandeve/lodepng.git
+    GIT_TAG 7b2893e35891c0c85bee5595caafaf3c2044b409
+)
+FetchContent_GetProperties(lodepng)
+if(NOT lodepng_POPULATED)
+    FetchContent_Populate(lodepng)
+    add_library(lodepng STATIC
+        ${lodepng_SOURCE_DIR}/lodepng.cpp
+        ${lodepng_SOURCE_DIR}/lodepng.h
+    )
+    target_include_directories(lodepng SYSTEM PUBLIC ${lodepng_SOURCE_DIR})
+endif()
+
+# ------------------------------------------------------------------------------
 # Core Library Target (raytracer_core)
 # ------------------------------------------------------------------------------
 # Putting core logic in a library allows both the CLI executable and the unit
@@ -36,6 +57,7 @@ add_library(raytracer_core
     src/render/camera.cpp
     src/render/colour.cpp
     src/render/image.cpp
+    src/io/png_saver.cpp
 )
 
 target_include_directories(raytracer_core
@@ -45,6 +67,7 @@ target_include_directories(raytracer_core
 
 target_link_libraries(raytracer_core
     PRIVATE
+        lodepng
         project_warnings
 )
 
@@ -90,11 +113,13 @@ if(BUILD_TESTING)
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
         tests/render/test_image.cpp
+        tests/io/test_png_saver.cpp
     )
 
     target_link_libraries(raytracer_tests
         PRIVATE
             raytracer_core
+            lodepng
             Catch2::Catch2WithMain
             project_warnings
     )

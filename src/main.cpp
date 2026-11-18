@@ -1,5 +1,6 @@
 #include "geometry/sphere.hpp"
 #include "greeter.hpp"
+#include "io/png_saver.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
@@ -14,6 +15,7 @@ int main() {
   using raytracer::Camera;
   using raytracer::Colour;
   using raytracer::Image;
+  using raytracer::PngSaver;
   using raytracer::Ray;
   using raytracer::Sphere;
   using raytracer::Vector;
@@ -51,6 +53,10 @@ int main() {
   std::cout << "Image pixel (400, 300): " << image.pixel(400, 300).r() << ' '
             << image.pixel(400, 300).g() << ' '
             << image.pixel(400, 300).b() << '\n';
+
+  PngSaver saver;
+  saver.save(image, "output.png");
+  std::cout << "Saved image to output.png\n";
 
   return 0;
 }
