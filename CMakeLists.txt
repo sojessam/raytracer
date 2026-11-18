@@ -33,6 +33,8 @@ add_library(raytracer_core
     src/math/vector.cpp
     src/ray/ray.cpp
     src/geometry/sphere.cpp
+    src/camera/camera.cpp
+    src/render/colour.cpp
 )
 
 target_include_directories(raytracer_core
