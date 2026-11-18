@@ -40,3 +40,74 @@ TEST_CASE("Camera ray through center starts at the camera, along its direction",
   REQUIRE(ray.direction().y() == camera.direction().y());
   REQUIRE(ray.direction().z() == camera.direction().z());
 }
+
+TEST_CASE("Camera has a default screen width of 2.0", "[camera]") {
+  raytracer::Camera camera;
+  REQUIRE(camera.screenWidth() == 2.0);
+}
+
+TEST_CASE("Camera ray through pixel generates correct ray", "[camera]") {
+  raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0), 5.0);
+  const int width = 5;
+  const int height = 3;
+
+  SECTION("pixel (2, 1) in the center has direction (0, 0, 1)") {
+    raytracer::Ray ray = camera.rayThroughPixel(2, 1, width, height);
+    REQUIRE(ray.direction().x() == 0.0);
+    REQUIRE(ray.direction().y() == 0.0);
+    REQUIRE(ray.direction().z() == 1.0);
+  }
+
+  SECTION("pixel (4, 0) top right has direction (2, 1, 1)") {
+    raytracer::Ray ray = camera.rayThroughPixel(4, 0, width, height);
+    REQUIRE(ray.direction().x() == 2.0);
+    REQUIRE(ray.direction().y() == 1.0);
+    REQUIRE(ray.direction().z() == 1.0);
+  }
+
+  SECTION("pixel (0, 2) bottom left has direction (-2, -1, 1)") {
+    raytracer::Ray ray = camera.rayThroughPixel(0, 2, width, height);
+    REQUIRE(ray.direction().x() == -2.0);
+    REQUIRE(ray.direction().y() == -1.0);
+    REQUIRE(ray.direction().z() == 1.0);
+  }
+}
+
+TEST_CASE("Camera ray through pixel with screen width 2, image 512x256",
+          "[camera]") {
+  raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0), 2.0);
+  const int width = 512;
+  const int height = 256;
+
+  SECTION("pixel (0, 0) top left") {
+    raytracer::Ray ray = camera.rayThroughPixel(0, 0, width, height);
+    REQUIRE(ray.origin().x() == 0.0);
+    REQUIRE(ray.origin().y() == 0.0);
+    REQUIRE(ray.origin().z() == -1.0);
+
+    REQUIRE(ray.direction().x() == -255.5 / 256.0);
+    REQUIRE(ray.direction().y() == 127.5 / 256.0);
+    REQUIRE(ray.direction().z() == 1.0);
+  }
+
+  SECTION("pixel (511, 255) bottom right") {
+    raytracer::Ray ray = camera.rayThroughPixel(511, 255, width, height);
+    REQUIRE(ray.direction().x() == 255.5 / 256.0);
+    REQUIRE(ray.direction().y() == -127.5 / 256.0);
+    REQUIRE(ray.direction().z() == 1.0);
+  }
+
+  SECTION("center-adjacent pixels (255, 127) and (256, 128) are symmetric") {
+    raytracer::Ray rayLeftTop = camera.rayThroughPixel(255, 127, width, height);
+    raytracer::Ray rayRightBottom =
+        camera.rayThroughPixel(256, 128, width, height);
+
+    REQUIRE(rayLeftTop.direction().x() == -0.5 / 256.0);
+    REQUIRE(rayLeftTop.direction().y() == 0.5 / 256.0);
+    REQUIRE(rayLeftTop.direction().z() == 1.0);
+
+    REQUIRE(rayRightBottom.direction().x() == 0.5 / 256.0);
+    REQUIRE(rayRightBottom.direction().y() == -0.5 / 256.0);
+    REQUIRE(rayRightBottom.direction().z() == 1.0);
+  }
+}
