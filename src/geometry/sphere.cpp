@@ -26,13 +26,10 @@ bool Sphere::hit(const Ray &ray) const {
     return false;
   }
 
-  double t1 = (-b - sqrt(delta)) / (2 * a);
-  double t2 = (-b + sqrt(delta)) / (2 * a);
+  double t1 = (-b - std::sqrt(delta)) / (2 * a);
+  double t2 = (-b + std::sqrt(delta)) / (2 * a);
 
-  if (t1 > 0 || t2 > 0) {
-    return true;
-  }
-  return false;
+  return t1 > 0 || t2 > 0;
 }
 
 } // namespace raytracer

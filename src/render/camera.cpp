@@ -1,6 +1,6 @@
-#include "camera/camera.hpp"
+#include "render/camera.hpp"
 #include "math/vector.hpp"
-#include "ray/ray.hpp"
+#include "math/ray.hpp"
 
 namespace raytracer {
 

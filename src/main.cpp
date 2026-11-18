@@ -1,8 +1,8 @@
-#include "camera/camera.hpp"
 #include "geometry/sphere.hpp"
 #include "greeter.hpp"
+#include "math/ray.hpp"
 #include "math/vector.hpp"
-#include "ray/ray.hpp"
+#include "render/camera.hpp"
 #include "render/colour.hpp"
 
 #include <iostream>

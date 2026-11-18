@@ -1,6 +1,6 @@
-#include "camera/camera.hpp"
+#include "math/ray.hpp"
 #include "math/vector.hpp"
-#include "ray/ray.hpp"
+#include "render/camera.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 

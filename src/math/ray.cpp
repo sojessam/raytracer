@@ -1,4 +1,4 @@
-#include "ray/ray.hpp"
+#include "math/ray.hpp"
 
 namespace raytracer {
 
