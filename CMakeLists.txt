@@ -31,6 +31,10 @@ endif()
 add_library(raytracer_core
     src/greeter.cpp
     src/math/vector.cpp
+    src/math/ray.cpp
+    src/geometry/sphere.cpp
+    src/render/camera.cpp
+    src/render/colour.cpp
 )
 
 target_include_directories(raytracer_core
@@ -80,6 +84,10 @@ if(BUILD_TESTING)
     add_executable(raytracer_tests
         tests/test_greeter.cpp
         tests/math/test_vector.cpp
+        tests/math/test_ray.cpp
+        tests/geometry/test_sphere.cpp
+        tests/render/test_camera.cpp
+        tests/render/test_colour.cpp
     )
 
     target_link_libraries(raytracer_tests

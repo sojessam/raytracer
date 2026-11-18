@@ -1,11 +1,19 @@
+#include "geometry/sphere.hpp"
 #include "greeter.hpp"
+#include "math/ray.hpp"
 #include "math/vector.hpp"
+#include "render/camera.hpp"
+#include "render/colour.hpp"
 
 #include <iostream>
 
 int main() {
   std::cout << raytracer::greet("World") << '\n';
 
+  using raytracer::Camera;
+  using raytracer::Colour;
+  using raytracer::Ray;
+  using raytracer::Sphere;
   using raytracer::Vector;
 
   Vector v1(1, 2, 3);
@@ -15,10 +23,26 @@ int main() {
   Vector v5 = v1 * 2.0;
   Vector v6 = v1 * v2;
 
-  std::cout << "v3 (add): (" << v3.x() << ", " << v3.y() << ", " << v3.z() << ")\n";
-  std::cout << "v4 (sub): (" << v4.x() << ", " << v4.y() << ", " << v4.z() << ")\n";
-  std::cout << "v5 (scale * 2): (" << v5.x() << ", " << v5.y() << ", " << v5.z() << ")\n";
-  std::cout << "v6 (component mult): (" << v6.x() << ", " << v6.y() << ", " << v6.z() << ")\n";
+  std::cout << "v3 (add): (" << v3.x() << ", " << v3.y() << ", " << v3.z()
+            << ")\n";
+  std::cout << "v4 (sub): (" << v4.x() << ", " << v4.y() << ", " << v4.z()
+            << ")\n";
+  std::cout << "v5 (scale * 2): (" << v5.x() << ", " << v5.y() << ", " << v5.z()
+            << ")\n";
+  std::cout << "v6 (component mult): (" << v6.x() << ", " << v6.y() << ", "
+            << v6.z() << ")\n";
+
+  Camera camera(Vector(0, 0, -1));
+  Ray ray = camera.rayThroughCenter();
+  Sphere sphere(Vector(0, 0, 9), 5);
+
+  Colour colour(0.0, 0.0, 0.0);
+  bool hit = sphere.hit(ray);
+  if (hit) {
+    colour = Colour(1, 0, 0);
+  }
+
+  std::cout << colour.r() << " " << colour.g() << " " << colour.b() << '\n';
 
   return 0;
 }
