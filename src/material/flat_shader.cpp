@@ -6,6 +6,12 @@ FlatShader::FlatShader(const Colour &colour) : _colour(colour) {}
 
 const Colour &FlatShader::colour() const { return _colour; }
 
+Colour FlatShader::shade(const HitInfo &hit, const Light &light) const {
+  (void)hit;
+  (void)light;
+  return _colour;
+}
+
 Colour FlatShader::shade(const Ray &ray) const {
   (void)ray;
   return _colour;

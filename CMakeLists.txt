@@ -60,6 +60,7 @@ add_library(raytracer_core
     src/render/light.cpp
     src/io/png_saver.cpp
     src/material/flat_shader.cpp
+    src/material/lambert_shader.cpp
 )
 
 target_include_directories(raytracer_core
@@ -119,6 +120,7 @@ if(BUILD_TESTING)
         tests/render/test_light.cpp
         tests/io/test_png_saver.cpp
         tests/material/test_flat_shader.cpp
+        tests/material/test_lambert_shader.cpp
     )
 
     target_link_libraries(raytracer_tests

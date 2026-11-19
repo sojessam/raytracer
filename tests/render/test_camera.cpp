@@ -1,9 +1,11 @@
 #include "geometry/sphere.hpp"
 #include "material/flat_shader.hpp"
+#include "material/lambert_shader.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
 #include "render/image.hpp"
+#include "render/light.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
@@ -159,4 +161,28 @@ TEST_CASE("Camera renders a sphere to an Image", "[camera]") {
   REQUIRE(image.pixel(0, 0).r() == 0.0);
   REQUIRE(image.pixel(0, 0).g() == 0.0);
   REQUIRE(image.pixel(0, 0).b() == 0.0);
+}
+
+TEST_CASE("Camera traces and renders with LambertShader and Light",
+          "[camera]") {
+  raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0), 2.0);
+  auto lambert = std::make_shared<raytracer::LambertShader>(
+      raytracer::Colour(1.0, 1.0, 0.0));
+  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 9.0), 5.0, lambert);
+
+  raytracer::Light light(raytracer::Vector(0.0, 0.0, -1.0),
+                         raytracer::Colour(1.0, 1.0, 1.0));
+
+  raytracer::Ray centerRay(raytracer::Vector(0.0, 0.0, -1.0),
+                           raytracer::Vector(0.0, 0.0, 1.0));
+  raytracer::Colour shaded = camera.trace(centerRay, sphere, light);
+
+  REQUIRE(shaded.r() == 1.0);
+  REQUIRE(shaded.g() == 1.0);
+  REQUIRE(shaded.b() == 0.0);
+
+  raytracer::Image image = camera.render(sphere, light, 3, 3);
+  REQUIRE(image.pixel(1, 1).r() == 1.0);
+  REQUIRE(image.pixel(1, 1).g() == 1.0);
+  REQUIRE(image.pixel(1, 1).b() == 0.0);
 }

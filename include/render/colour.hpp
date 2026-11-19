@@ -13,10 +13,17 @@ public:
   double g() const;
   double b() const;
 
+  // Operators
+  Colour operator*(double scalar) const;
+  Colour operator*(const Colour &other) const;
+
 private:
   double _r;
   double _g;
   double _b;
 };
+
+// Non-member operator for scalar * Colour
+Colour operator*(double scalar, const Colour &colour);
 
 } // namespace raytracer
