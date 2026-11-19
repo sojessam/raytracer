@@ -57,6 +57,7 @@ add_library(raytracer_core
     src/render/camera.cpp
     src/render/colour.cpp
     src/render/image.cpp
+    src/render/light.cpp
     src/io/png_saver.cpp
     src/material/flat_shader.cpp
 )
@@ -114,6 +115,7 @@ if(BUILD_TESTING)
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
         tests/render/test_image.cpp
+        tests/render/test_light.cpp
         tests/io/test_png_saver.cpp
         tests/material/test_flat_shader.cpp
     )
