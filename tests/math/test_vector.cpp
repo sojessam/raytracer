@@ -97,6 +97,16 @@ TEST_CASE("Vector length", "[vector]") {
 TEST_CASE("Vector normalisation", "[vector]") {
   using Catch::Matchers::WithinAbs;
 
+  SECTION("(3, 4, 0).normalised() gives (3/5, 4/5, 0)") {
+    raytracer::Vector v(3.0, 4.0, 0.0);
+    raytracer::Vector result = v.normalised();
+
+    REQUIRE_THAT(result.x(), WithinAbs(3.0 / 5.0, 1e-9));
+    REQUIRE_THAT(result.y(), WithinAbs(4.0 / 5.0, 1e-9));
+    REQUIRE_THAT(result.z(), WithinAbs(0.0, 1e-9));
+    REQUIRE_THAT(result.length(), WithinAbs(1.0, 1e-9));
+  }
+
   SECTION("(3, -4, 0).normalised() gives (0.6, -0.8, 0)") {
     raytracer::Vector v(3.0, -4.0, 0.0);
     raytracer::Vector result = v.normalised();
