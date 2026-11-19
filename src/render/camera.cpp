@@ -1,6 +1,9 @@
 #include "render/camera.hpp"
+#include "geometry/sphere.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
+#include "render/colour.hpp"
+#include "render/image.hpp"
 
 namespace raytracer {
 
@@ -29,6 +32,29 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
   Vector direction = pixelPosition - _position;
 
   return Ray(_position, direction);
+}
+
+void Camera::render(const Sphere &sphere, Image &image) const {
+  const unsigned int width = image.width();
+  const unsigned int height = image.height();
+
+  for (unsigned int row = 0; row < height; ++row) {
+    for (unsigned int column = 0; column < width; ++column) {
+      Ray ray = rayThroughPixel(column, row, width, height);
+      if (sphere.hit(ray)) {
+        image.setPixel(column, row, Colour(1.0, 0.0, 0.0));
+      } else {
+        image.setPixel(column, row, Colour(0.0, 0.0, 0.0));
+      }
+    }
+  }
+}
+
+Image Camera::render(const Sphere &sphere, unsigned int width,
+                     unsigned int height) const {
+  Image image(width, height);
+  render(sphere, image);
+  return image;
 }
 
 } // namespace raytracer

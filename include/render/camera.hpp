@@ -5,6 +5,9 @@
 
 namespace raytracer {
 
+class Image;
+class Sphere;
+
 class Camera {
 public:
   // Constructors
@@ -20,6 +23,11 @@ public:
   Ray rayThroughCenter() const;
   Ray rayThroughPixel(int column, int row, int imageWidth,
                       int imageHeight) const;
+
+  // Rendering
+  void render(const Sphere &sphere, Image &image) const;
+  Image render(const Sphere &sphere, unsigned int width,
+               unsigned int height) const;
 
 private:
   Vector _position;

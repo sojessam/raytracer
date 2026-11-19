@@ -1,6 +1,8 @@
+#include "geometry/sphere.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
+#include "render/image.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -110,4 +112,21 @@ TEST_CASE("Camera ray through pixel with screen width 2, image 512x256",
     REQUIRE(rayRightBottom.direction().y() == -0.5 / 256.0);
     REQUIRE(rayRightBottom.direction().z() == 1.0);
   }
+}
+
+TEST_CASE("Camera renders a sphere to an Image", "[camera]") {
+  raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0), 2.0);
+  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 9.0), 5.0);
+
+  raytracer::Image image = camera.render(sphere, 3, 3);
+
+  // Center pixel (1, 1) directly hits the sphere -> red
+  REQUIRE(image.pixel(1, 1).r() == 1.0);
+  REQUIRE(image.pixel(1, 1).g() == 0.0);
+  REQUIRE(image.pixel(1, 1).b() == 0.0);
+
+  // Corner pixel (0, 0) misses the sphere -> black
+  REQUIRE(image.pixel(0, 0).r() == 0.0);
+  REQUIRE(image.pixel(0, 0).g() == 0.0);
+  REQUIRE(image.pixel(0, 0).b() == 0.0);
 }

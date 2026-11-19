@@ -22,23 +22,9 @@ int main() {
   // Sphere, centre et rayon
   Sphere sphere(Vector(0, 0, 9), 5);
 
-  Image image(imageWidth, imageHeight);
+  Image image = camera.render(sphere, imageWidth, imageHeight);
 
-  for (int row = 0; row < imageHeight; ++row) {
-    for (int column = 0; column < imageWidth; ++column) {
-      Ray ray = camera.rayThroughPixel(column, row, imageWidth, imageHeight);
-
-      Colour colour(0, 0, 0);
-      bool hit = sphere.hit(ray);
-      if (hit) {
-        colour = Colour(1, 0, 0);
-      }
-
-      image.setPixel(column, row, colour);
-    }
-  }
-
-  PngSaver saver = PngSaver();
+  PngSaver saver;
   saver.save(image, "output.png");
 
   return 0;
