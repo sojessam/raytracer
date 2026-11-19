@@ -1,8 +1,10 @@
 #pragma once
 
+#include "material/material.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
-#include "render/colour.hpp"
+
+#include <memory>
 
 namespace raytracer {
 
@@ -10,12 +12,13 @@ class Sphere {
 public:
   // Constructor
   Sphere(const Vector &center, double radius,
-         const Colour &colour = Colour(1.0, 0.0, 0.0));
+         std::shared_ptr<Material> material = nullptr);
 
   // Accessors
   const Vector &center() const;
   double radius() const;
-  const Colour &colour() const;
+  const Material &material() const;
+  std::shared_ptr<Material> materialPtr() const;
 
   // Ray intersection
   bool hit(const Ray &ray) const;
@@ -23,7 +26,7 @@ public:
 private:
   Vector _center;
   double _radius;
-  Colour _colour;
+  std::shared_ptr<Material> _material;
 };
 
 } // namespace raytracer

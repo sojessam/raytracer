@@ -1,10 +1,12 @@
 #include "geometry/sphere.hpp"
+#include "material/flat_shader.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
 #include "render/image.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <memory>
 
 TEST_CASE("Camera defaults to the origin", "[camera]") {
   raytracer::Camera camera;
@@ -114,11 +116,12 @@ TEST_CASE("Camera ray through pixel with screen width 2, image 512x256",
   }
 }
 
-TEST_CASE("Camera trace returns sphere colour on hit, black on miss",
+TEST_CASE("Camera trace calls sphere material shade on hit, returns black on miss",
           "[camera]") {
   raytracer::Camera camera;
-  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 5.0), 2.0,
-                           raytracer::Colour(0.0, 1.0, 0.0));
+  auto material =
+      std::make_shared<raytracer::FlatShader>(raytracer::Colour(0.0, 1.0, 0.0));
+  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 5.0), 2.0, material);
 
   SECTION("ray hitting the sphere returns the sphere's colour") {
     raytracer::Ray hittingRay(raytracer::Vector(0.0, 0.0, 0.0),

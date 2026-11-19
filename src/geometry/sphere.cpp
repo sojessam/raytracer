@@ -1,16 +1,26 @@
 #include "geometry/sphere.hpp"
+#include "material/flat_shader.hpp"
+
 #include <cmath>
+#include <utility>
 
 namespace raytracer {
 
-Sphere::Sphere(const Vector &center, double radius, const Colour &colour)
-    : _center(center), _radius(radius), _colour(colour) {}
+Sphere::Sphere(const Vector &center, double radius,
+               std::shared_ptr<Material> material)
+    : _center(center), _radius(radius), _material(std::move(material)) {
+  if (!_material) {
+    _material = std::make_shared<FlatShader>(Colour(1.0, 0.0, 0.0));
+  }
+}
 
 const Vector &Sphere::center() const { return _center; }
 
 double Sphere::radius() const { return _radius; }
 
-const Colour &Sphere::colour() const { return _colour; }
+const Material &Sphere::material() const { return *_material; }
+
+std::shared_ptr<Material> Sphere::materialPtr() const { return _material; }
 
 bool Sphere::hit(const Ray &ray) const {
   Vector O = ray.origin();
