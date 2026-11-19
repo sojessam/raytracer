@@ -13,7 +13,7 @@ class Material {
 public:
   virtual ~Material() = default;
 
-  // Primary shading method with HitInfo and toLight vector
+  // Expects unit vectors: hit.normal and toLight must both have length 1.
   virtual Colour shade(const HitInfo &hit, const Vector &toLight) const = 0;
 
   // Overload for point lights

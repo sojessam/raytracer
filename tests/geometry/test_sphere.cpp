@@ -109,6 +109,23 @@ TEST_CASE("Sphere ray intersection returns HitInfo", "[sphere]") {
     REQUIRE_THAT(hitInfo->normal.z(), WithinAbs(1.0, 1e-9));
   }
 
+  SECTION("ray starting inside a sphere around the eye hits on the far side") {
+    Sphere aroundEye(Vector(0.0, 0.0, 1.0), 5.0, material);
+    Ray ray(Vector(0.0, 0.0, -1.0), Vector(0.0, 0.0, 1.0));
+    auto hitInfo = aroundEye.hit(ray);
+
+    REQUIRE(hitInfo.has_value());
+    REQUIRE_THAT(hitInfo->t, WithinAbs(7.0, 1e-9));
+
+    REQUIRE_THAT(hitInfo->point.x(), WithinAbs(0.0, 1e-9));
+    REQUIRE_THAT(hitInfo->point.y(), WithinAbs(0.0, 1e-9));
+    REQUIRE_THAT(hitInfo->point.z(), WithinAbs(6.0, 1e-9));
+
+    REQUIRE_THAT(hitInfo->normal.x(), WithinAbs(0.0, 1e-9));
+    REQUIRE_THAT(hitInfo->normal.y(), WithinAbs(0.0, 1e-9));
+    REQUIRE_THAT(hitInfo->normal.z(), WithinAbs(1.0, 1e-9));
+  }
+
   SECTION("non-normalised direction still misses when offset beyond radius") {
     Ray ray(Vector(6.0, 0.0, -1.0), Vector(0.0, 0.0, 2.0));
     REQUIRE_FALSE(sphere.hit(ray).has_value());

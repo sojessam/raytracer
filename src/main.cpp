@@ -23,8 +23,8 @@ int main() {
 
   Camera camera(Vector(0, 0, -1), 2.0);
 
-  // Scene with sun pointing from (-5, 5, 0)
-  Vector toLight(-5.0, 5.0, 0.0);
+  // Sun in the direction (-1, 1, -1); Scene normalises it
+  Vector toLight(-1.0, 1.0, -1.0);
   Scene scene(toLight);
 
   // Yellow sphere

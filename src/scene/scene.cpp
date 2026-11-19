@@ -4,7 +4,7 @@
 
 namespace raytracer {
 
-Scene::Scene(const Vector &toLight) : _toLight(toLight) {}
+Scene::Scene(const Vector &toLight) : _toLight(toLight.normalised()) {}
 
 const Vector &Scene::toLight() const { return _toLight; }
 

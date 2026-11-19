@@ -19,6 +19,14 @@ using raytracer::Scene;
 using raytracer::Sphere;
 using raytracer::Vector;
 
+TEST_CASE("Scene normalises toLight", "[scene]") {
+  Scene scene(Vector(0.0, 3.0, -4.0));
+
+  REQUIRE_THAT(scene.toLight().x(), WithinAbs(0.0, 1e-9));
+  REQUIRE_THAT(scene.toLight().y(), WithinAbs(0.6, 1e-9));
+  REQUIRE_THAT(scene.toLight().z(), WithinAbs(-0.8, 1e-9));
+}
+
 TEST_CASE("Scene stores toLight and finds nearest hit among shapes",
           "[scene]") {
   Vector toLight(0.0, 1.0, 0.0);
