@@ -1,6 +1,7 @@
 #include "geometry/sphere.hpp"
 #include "material/flat_shader.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -22,7 +23,7 @@ const Material &Sphere::material() const { return *_material; }
 
 std::shared_ptr<Material> Sphere::materialPtr() const { return _material; }
 
-bool Sphere::hit(const Ray &ray) const {
+std::optional<HitInfo> Sphere::hit(const Ray &ray) const {
   Vector O = ray.origin();
   Vector D = ray.direction();
   Vector C = _center;
@@ -30,18 +31,34 @@ bool Sphere::hit(const Ray &ray) const {
   Vector L = O - C;
 
   double a = D.dot(D);
-  double b = 2 * L.dot(D);
+  double b = 2.0 * L.dot(D);
   double c = L.dot(L) - _radius * _radius;
 
-  double delta = b * b - 4 * a * c;
-  if (delta < 0) {
-    return false;
+  double delta = b * b - 4.0 * a * c;
+  if (delta < 0.0) {
+    return std::nullopt;
   }
 
-  double t1 = (-b - std::sqrt(delta)) / (2 * a);
-  double t2 = (-b + std::sqrt(delta)) / (2 * a);
+  double sqrtDelta = std::sqrt(delta);
+  double t1 = (-b - sqrtDelta) / (2.0 * a);
+  double t2 = (-b + sqrtDelta) / (2.0 * a);
 
-  return t1 > 0 || t2 > 0;
+  // Ignore negative t; if both are positive, choose the lowest one
+  double t = -1.0;
+  if (t1 >= 0.0 && t2 >= 0.0) {
+    t = std::min(t1, t2);
+  } else if (t1 >= 0.0) {
+    t = t1;
+  } else if (t2 >= 0.0) {
+    t = t2;
+  } else {
+    return std::nullopt;
+  }
+
+  Vector point = ray.at(t);
+  Vector normal = (point - _center).normalised();
+
+  return HitInfo(t, point, normal, _material);
 }
 
 } // namespace raytracer

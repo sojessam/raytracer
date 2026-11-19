@@ -35,8 +35,9 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
 }
 
 Colour Camera::trace(const Ray &ray, const Sphere &sphere) const {
-  if (sphere.hit(ray)) {
-    return sphere.material().shade(ray);
+  auto hitInfo = sphere.hit(ray);
+  if (hitInfo.has_value() && hitInfo->material) {
+    return hitInfo->material->shade(ray);
   }
   return Colour(0.0, 0.0, 0.0);
 }

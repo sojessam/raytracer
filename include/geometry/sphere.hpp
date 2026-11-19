@@ -1,10 +1,12 @@
 #pragma once
 
+#include "geometry/hit_info.hpp"
 #include "material/material.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 
 #include <memory>
+#include <optional>
 
 namespace raytracer {
 
@@ -21,7 +23,7 @@ public:
   std::shared_ptr<Material> materialPtr() const;
 
   // Ray intersection
-  bool hit(const Ray &ray) const;
+  std::optional<HitInfo> hit(const Ray &ray) const;
 
 private:
   Vector _center;

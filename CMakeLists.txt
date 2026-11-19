@@ -111,6 +111,7 @@ if(BUILD_TESTING)
         tests/test_greeter.cpp
         tests/math/test_vector.cpp
         tests/math/test_ray.cpp
+        tests/geometry/test_hit_info.cpp
         tests/geometry/test_sphere.cpp
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
