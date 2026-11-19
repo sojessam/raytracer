@@ -1,3 +1,4 @@
+#include "geometry/shape.hpp"
 #include "geometry/sphere.hpp"
 #include "material/flat_shader.hpp"
 #include "math/ray.hpp"
@@ -119,4 +120,14 @@ TEST_CASE("Sphere hit by an off-axis diagonal ray", "[sphere]") {
   Ray ray(Vector(0.0, 0.0, 0.0), Vector(1.0, 1.0, 1.0));
 
   REQUIRE(sphere.hit(ray).has_value());
+}
+
+TEST_CASE("Sphere implements Shape interface", "[sphere]") {
+  Sphere sphere(Vector(0.0, 0.0, 5.0), 1.0);
+  const raytracer::Shape &shape = sphere;
+
+  Ray ray(Vector(0.0, 0.0, 0.0), Vector(0.0, 0.0, 1.0));
+  auto hitInfo = shape.hit(ray);
+  REQUIRE(hitInfo.has_value());
+  REQUIRE_THAT(hitInfo->t, WithinAbs(4.0, 1e-9));
 }

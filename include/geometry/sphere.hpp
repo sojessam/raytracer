@@ -1,6 +1,7 @@
 #pragma once
 
 #include "geometry/hit_info.hpp"
+#include "geometry/shape.hpp"
 #include "material/material.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
@@ -10,7 +11,7 @@
 
 namespace raytracer {
 
-class Sphere {
+class Sphere : public Shape {
 public:
   // Constructor
   Sphere(const Vector &center, double radius,
@@ -23,7 +24,7 @@ public:
   std::shared_ptr<Material> materialPtr() const;
 
   // Ray intersection
-  std::optional<HitInfo> hit(const Ray &ray) const;
+  std::optional<Hit> hit(const Ray &ray) const override;
 
 private:
   Vector _center;

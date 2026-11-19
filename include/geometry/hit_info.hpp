@@ -24,4 +24,6 @@ struct HitInfo {
         material(std::move(hitMaterial)) {}
 };
 
+using Hit = HitInfo;
+
 } // namespace raytracer

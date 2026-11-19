@@ -8,7 +8,7 @@ namespace raytracer {
 
 class Image;
 class Light;
-class Sphere;
+class Shape;
 
 class Camera {
 public:
@@ -27,15 +27,15 @@ public:
                       int imageHeight) const;
 
   // Ray tracing
-  Colour trace(const Ray &ray, const Sphere &sphere, const Light &light) const;
-  Colour trace(const Ray &ray, const Sphere &sphere) const;
+  Colour trace(const Ray &ray, const Shape &shape, const Light &light) const;
+  Colour trace(const Ray &ray, const Shape &shape) const;
 
   // Rendering
-  void render(const Sphere &sphere, const Light &light, Image &image) const;
-  void render(const Sphere &sphere, Image &image) const;
-  Image render(const Sphere &sphere, const Light &light, unsigned int width,
+  void render(const Shape &shape, const Light &light, Image &image) const;
+  void render(const Shape &shape, Image &image) const;
+  Image render(const Shape &shape, const Light &light, unsigned int width,
                unsigned int height) const;
-  Image render(const Sphere &sphere, unsigned int width,
+  Image render(const Shape &shape, unsigned int width,
                unsigned int height) const;
 
 private:

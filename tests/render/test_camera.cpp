@@ -186,3 +186,24 @@ TEST_CASE("Camera traces and renders with LambertShader and Light",
   REQUIRE(image.pixel(1, 1).g() == 1.0);
   REQUIRE(image.pixel(1, 1).b() == 0.0);
 }
+
+TEST_CASE("Camera renders any Shape polymorphically", "[camera]") {
+  class MockShape : public raytracer::Shape {
+  public:
+    std::optional<raytracer::Hit> hit(const raytracer::Ray &) const override {
+      return raytracer::Hit(1.0, raytracer::Vector(0, 0, 0),
+                            raytracer::Vector(0, 0, -1),
+                            std::make_shared<raytracer::FlatShader>(
+                                raytracer::Colour(0.0, 1.0, 0.0)));
+    }
+  };
+
+  raytracer::Camera camera;
+  MockShape mockShape;
+  raytracer::Colour colour =
+      camera.trace(raytracer::Ray(raytracer::Vector(0, 0, 0),
+                                  raytracer::Vector(0, 0, 1)),
+                   mockShape);
+
+  REQUIRE(colour.g() == 1.0);
+}
