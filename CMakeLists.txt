@@ -54,6 +54,7 @@ add_library(raytracer_core
     src/math/vector.cpp
     src/math/ray.cpp
     src/geometry/sphere.cpp
+    src/geometry/plane.cpp
     src/render/camera.cpp
     src/render/colour.cpp
     src/render/image.cpp
@@ -114,6 +115,7 @@ if(BUILD_TESTING)
         tests/math/test_ray.cpp
         tests/geometry/test_hit_info.cpp
         tests/geometry/test_sphere.cpp
+        tests/geometry/test_plane.cpp
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
         tests/render/test_image.cpp
