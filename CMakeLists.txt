@@ -62,6 +62,7 @@ add_library(raytracer_core
     src/io/png_saver.cpp
     src/material/flat_shader.cpp
     src/material/lambert_shader.cpp
+    src/scene/scene.cpp
 )
 
 target_include_directories(raytracer_core
@@ -116,6 +117,7 @@ if(BUILD_TESTING)
         tests/geometry/test_hit_info.cpp
         tests/geometry/test_sphere.cpp
         tests/geometry/test_plane.cpp
+        tests/scene/test_scene.cpp
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
         tests/render/test_image.cpp
