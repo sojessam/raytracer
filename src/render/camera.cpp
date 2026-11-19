@@ -34,6 +34,13 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
   return Ray(_position, direction);
 }
 
+Colour Camera::trace(const Ray &ray, const Sphere &sphere) const {
+  if (sphere.hit(ray)) {
+    return sphere.colour();
+  }
+  return Colour(0.0, 0.0, 0.0);
+}
+
 void Camera::render(const Sphere &sphere, Image &image) const {
   const unsigned int width = image.width();
   const unsigned int height = image.height();
@@ -41,11 +48,7 @@ void Camera::render(const Sphere &sphere, Image &image) const {
   for (unsigned int row = 0; row < height; ++row) {
     for (unsigned int column = 0; column < width; ++column) {
       Ray ray = rayThroughPixel(column, row, width, height);
-      if (sphere.hit(ray)) {
-        image.setPixel(column, row, Colour(1.0, 0.0, 0.0));
-      } else {
-        image.setPixel(column, row, Colour(0.0, 0.0, 0.0));
-      }
+      image.setPixel(column, row, trace(ray, sphere));
     }
   }
 }

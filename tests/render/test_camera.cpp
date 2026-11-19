@@ -114,6 +114,33 @@ TEST_CASE("Camera ray through pixel with screen width 2, image 512x256",
   }
 }
 
+TEST_CASE("Camera trace returns sphere colour on hit, black on miss",
+          "[camera]") {
+  raytracer::Camera camera;
+  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 5.0), 2.0,
+                           raytracer::Colour(0.0, 1.0, 0.0));
+
+  SECTION("ray hitting the sphere returns the sphere's colour") {
+    raytracer::Ray hittingRay(raytracer::Vector(0.0, 0.0, 0.0),
+                              raytracer::Vector(0.0, 0.0, 1.0));
+    raytracer::Colour result = camera.trace(hittingRay, sphere);
+
+    REQUIRE(result.r() == 0.0);
+    REQUIRE(result.g() == 1.0);
+    REQUIRE(result.b() == 0.0);
+  }
+
+  SECTION("ray missing the sphere returns black") {
+    raytracer::Ray missingRay(raytracer::Vector(0.0, 0.0, 0.0),
+                              raytracer::Vector(1.0, 0.0, 0.0));
+    raytracer::Colour result = camera.trace(missingRay, sphere);
+
+    REQUIRE(result.r() == 0.0);
+    REQUIRE(result.g() == 0.0);
+    REQUIRE(result.b() == 0.0);
+  }
+}
+
 TEST_CASE("Camera renders a sphere to an Image", "[camera]") {
   raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0), 2.0);
   raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 9.0), 5.0);

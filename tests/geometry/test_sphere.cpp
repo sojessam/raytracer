@@ -1,9 +1,11 @@
 #include "geometry/sphere.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
+#include "render/colour.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
+using raytracer::Colour;
 using raytracer::Ray;
 using raytracer::Sphere;
 using raytracer::Vector;
@@ -15,6 +17,17 @@ TEST_CASE("Sphere stores its center and radius", "[sphere]") {
   REQUIRE(sphere.center().y() == 2.0);
   REQUIRE(sphere.center().z() == 3.0);
   REQUIRE(sphere.radius() == 5.5);
+  REQUIRE(sphere.colour().r() == 1.0);
+  REQUIRE(sphere.colour().g() == 0.0);
+  REQUIRE(sphere.colour().b() == 0.0);
+}
+
+TEST_CASE("Sphere stores a custom colour", "[sphere]") {
+  Sphere sphere(Vector(1.0, 2.0, 3.0), 5.5, Colour(0.0, 1.0, 0.0));
+
+  REQUIRE(sphere.colour().r() == 0.0);
+  REQUIRE(sphere.colour().g() == 1.0);
+  REQUIRE(sphere.colour().b() == 0.0);
 }
 
 TEST_CASE("Sphere ray intersection", "[sphere]") {

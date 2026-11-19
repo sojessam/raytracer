@@ -2,6 +2,7 @@
 
 #include "math/ray.hpp"
 #include "math/vector.hpp"
+#include "render/colour.hpp"
 
 namespace raytracer {
 
@@ -23,6 +24,9 @@ public:
   Ray rayThroughCenter() const;
   Ray rayThroughPixel(int column, int row, int imageWidth,
                       int imageHeight) const;
+
+  // Ray tracing
+  Colour trace(const Ray &ray, const Sphere &sphere) const;
 
   // Rendering
   void render(const Sphere &sphere, Image &image) const;
