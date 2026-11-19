@@ -1,16 +1,18 @@
-# 2. Use CMake and CTest for Building and Running Tests
+# 2. CMake and CTest for building and testing
 
 ## Context
 
-C++ does not have a single built-in cross-platform build system or test runner. Different platforms and compilers (`clang++`, `g++`, MSVC) require different compiler flags and build scripts, and running compiled test binaries manually becomes harder to manage as the project grows. We also need to generate `compile_commands.json` so `clangd` works in both VS Code and Zed.
+C++ has no single standard build tool or test runner. Invoking compilers directly or writing raw Makefiles by hand is hard to maintain across compilers (`clang++`, `g++`) and platforms. We also need to feed `clangd` with a `compile_commands.json` so editors can autocomplete and navigate code.
 
-Alternatives considered:
-- **Invoking compilers directly or writing raw Makefiles / Ninja files by hand**, which are platform- or compiler-specific and harder to maintain across macOS, Linux, and Windows.
-- **Running individual test binaries manually** instead of using a unified test runner.
+We want one standard way to configure the project, build the library and executable, and run tests.
 
 ## Decision
 
-We will use **CMake** (`CMakeLists.txt`) to configure and generate the build system (targeting C++20, separating core logic into `raytracer_core` and the CLI into `raytracer`, and exporting `compile_commands.json`), and **CTest** as the unified test runner to discover and execute the test suite.
+We use **CMake** as the build system and **CTest** as the test runner.
+
+The code is split into a library (`raytracer_core`) and an executable (`raytracer`). CMake generates `compile_commands.json` for `clangd`.
+
+Tests are registered with CTest and run via `ctest --test-dir build --output-on-failure`.
 
 ## Status
 
@@ -18,12 +20,13 @@ Proposed
 
 ## Consequences
 
-**Positive:**
-- Provides a single, cross-platform build configuration that works with Ninja, Make, and Visual Studio generators across Linux, macOS, and Windows.
-- Automatically exports `compile_commands.json` for `clangd` language server support in Zed and VS Code.
-- Integrates with CTest (`ctest --test-dir build --output-on-failure`) to run all registered unit tests consistently and fetch missing test dependencies via `FetchContent`.
+- One build configuration works with Ninja, Make, and Visual Studio generators.
+- `clangd` finds includes and compiler flags automatically.
+- Running tests is unified across all test binaries through CTest.
+- Developers must learn CMake's configuration syntax.
+- Building requires a two-step configure (`cmake -B build`) and build (`cmake --build build`).
 
-**Downsides:**
-- Requires an explicit two-step configure (`cmake -B build`) and build (`cmake --build build`) workflow, and `cmake` must be installed in the environment.
-- CMake has its own domain-specific scripting language and configuration concepts that developers new to C++ must learn and maintain when adding new source or test files.
+## Left out for now
 
+- **Installation and package targets.** Worth it when we package the ray tracer for distribution or system install.
+- **Configurable compiler warning presets.** Worth it when we want strict CI warning flags separated from debug flags.

@@ -1,16 +1,16 @@
-# 4. Use a Root Makefile for Build, Run, Test, and Clean Shortcuts
+# 4. Root Makefile shortcuts
 
 ## Context
 
-CMake and CTest require multi-flag commands (`cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug`, `cmake --build build`, `ctest --test-dir build --output-on-failure`) that are harder to remember than task-runner shortcuts like `npm run build` or `npm test`. Furthermore, when working from a host terminal without `cmake` installed locally, developers must remember to run commands inside the Dev Container.
+CMake and CTest commands are verbose (`cmake -B build -G Ninja ...`, `ctest --test-dir build ...`). When a developer is outside the Dev Container on their host terminal, they also have to prepend `docker compose run --rm dev`.
 
-Alternatives considered:
-- **Typing raw CMake, CTest, and Docker Compose commands manually**, which is verbose and error-prone.
-- **Custom shell scripts (`scripts/build.sh`, etc.)** or third-party task runners like **`just`**, which either scatter scripts across multiple files or require installing an extra tool on the host OS.
+We want short, memorable commands like `make build` and `make test` that work whether CMake is installed on the host or only inside Docker.
 
 ## Decision
 
-We will provide a root **`Makefile`** that wraps CMake, CTest, and Docker Compose into short commands (`make build`, `make start` / `make run`, `make test`, `make clean`, and `make container`), automatically running inside the Dev Container via `docker compose` when `cmake` is not installed on the host.
+We provide a root **`Makefile`** with everyday shortcuts: `make build`, `make start`, `make test`, `make clean`, and `make container`.
+
+The Makefile detects if `cmake` is installed on the host. If not, it runs the commands inside the Dev Container via `docker compose`.
 
 ## Status
 
@@ -18,11 +18,12 @@ Proposed
 
 ## Consequences
 
-**Positive:**
-- Provides familiar, memorable commands (`make build`, `make start`, `make test`, `make clean`) analogous to `npm run` scripts.
-- GNU `make` is already pre-installed on macOS, Linux, and inside the Dev Container (`build-essential`), requiring no extra host dependencies.
+- Common workflows take one short command (`make test`, `make build`).
+- Developers without CMake on their host can still build and test without remembering Docker syntax.
+- The Makefile is a wrapper and must be updated if build paths or flags change.
+- Windows hosts outside WSL may lack a native `make` command.
 
-**Downsides:**
-- Adds a thin wrapper layer on top of CMake that must be kept in sync if build flags or binary paths change.
-- Native Windows hosts outside WSL or the Dev Container may not have `make` installed by default.
+## Left out for now
 
+- **A separate task runner like `just` or `task`.** Worth it if Make syntax becomes too limiting, but `make` is already pre-installed on macOS, Linux, and the container.
+- **Watcher commands (`make watch`).** Worth it when we want tests to re-run automatically on file save.

@@ -1,0 +1,61 @@
+# Domain model
+
+This is the domain model as the code stands today. A `Sphere` has a `Material`. `Plane` is the second shape, and like `Sphere` it has a `Material`. Both are `Shape`s. A `Scene` holds the shapes, together with the sun.
+
+```mermaid
+classDiagram
+    class Scene {
+        -Vector _toLight
+        -vector~unique_ptr~Shape~~ _shapes
+        +Scene(Vector toLight)
+        +toLight() Vector
+        +add(unique_ptr~Shape~ shape)
+        +nearestHit(Ray ray) optional~Hit~
+    }
+
+    class Shape {
+        <<interface>>
+        +hit(Ray ray) optional~Hit~
+    }
+
+    class Sphere {
+        -Vector _center
+        -double _radius
+        -shared_ptr~Material~ _material
+        +hit(Ray ray) optional~Hit~
+    }
+
+    class Plane {
+        -Vector _point
+        -Vector _normal
+        -shared_ptr~Material~ _material
+        +hit(Ray ray) optional~Hit~
+    }
+
+    class Material {
+        <<interface>>
+        +shade(Hit hit, Vector toLight) Colour
+    }
+
+    Scene "1" *-- "0..*" Shape : holds
+    Shape <|.. Sphere
+    Shape <|.. Plane
+    Sphere "0..*" o-- "1" Material : has
+    Plane "0..*" o-- "1" Material : has
+```
+
+## Reading the figure
+
+- **Scene** owns its shapes through `std::unique_ptr<Shape>`, which is why the figure uses composition (`*--`). It also keeps the sun, `_toLight`: the direction from a surface towards the light. The constructor normalises it, so it is always a unit vector. `nearestHit` asks every shape for its hit and keeps the one with the smallest `t`.
+- **Shape** is the abstraction the scene works with. It has one method, and the contract is: return the nearest hit in front of the ray's origin, with `t > 0` and a unit normal, or nothing.
+- **Sphere** and **Plane** are the two kinds of shape. `Plane` normalises its normal in its constructor.
+- **Material** is held through `std::shared_ptr`, so one material can be shared by several shapes, which is why the figure uses aggregation (`o--`). There are two implementations, `FlatShader` and `LambertShader`. `shade` expects unit vectors.
+- "A shape *has* a material, it is not a kind of material" is an architecture decision: see [ADR 0006](adr/0006-shape-has-a-material.md).
+
+## Around the model
+
+None of these classes are in the figure, but they all work with it:
+
+- `Ray` (origin, direction) is the input of `Shape::hit`.
+- `Hit` (`t`, point, normal, material) is its output. It carries the material of the shape that was hit, so the caller can shade without knowing which shape it was.
+- `Camera` builds one ray per pixel, calls `Scene::nearestHit`, and then calls `Material::shade` with the scene's sun to get a `Colour`.

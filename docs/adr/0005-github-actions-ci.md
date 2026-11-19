@@ -1,16 +1,16 @@
-# 5. Use GitHub Actions with the Dev Container for Continuous Integration
+# 5. Continuous integration with GitHub Actions
 
 ## Context
 
-As we prepare the repository for contributions, we need automated Continuous Integration (CI) to verify that every pull request compiles cleanly and passes all unit tests before merging, using the exact same toolchain that developers use locally.
+When multiple people contribute, code that compiles on one machine can break on another. Merging untested changes risks breaking the `main` branch.
 
-Alternatives considered:
-- **Running tests manually before merging**, which can be forgotten or skipped.
-- **Installing C++ compilers and dependencies directly on the GitHub Actions runner VM**, which can drift from the versions defined in `.devcontainer/Dockerfile`.
+We want every pull request and push to `main` to build cleanly and pass all tests automatically.
 
 ## Decision
 
-We will use **GitHub Actions** (`.github/workflows/ci.yml`) configured to build and run the project's **Dev Container** (`.devcontainer/Dockerfile`) on every push to `main` and every pull request, executing the CMake build and CTest suite inside the container.
+We use **GitHub Actions** (`.github/workflows/ci.yml`) to run CI.
+
+The workflow builds the Dev Container image and runs `make test` inside it on every push to `main` and every pull request.
 
 ## Status
 
@@ -18,11 +18,12 @@ Proposed
 
 ## Consequences
 
-**Positive:**
-- Guarantees that CI runs inside the exact same Debian Bookworm C++20 environment defined in `.devcontainer/Dockerfile` (ADR 0001).
-- Automatically catches compilation errors and failing unit tests on every pull request.
+- PRs cannot be merged if they break the build or fail any unit tests.
+- CI runs in the exact same Debian environment as local development.
+- Building the container image in CI takes time on cold caches.
+- Workflows depend on GitHub's infrastructure and Actions syntax.
 
-**Downsides:**
-- Building the container image in CI takes longer than running directly on a bare runner unless Docker layer caching is warm.
-- Ties the automated CI pipeline configuration to GitHub's workflow syntax (`.github/workflows/`).
+## Left out for now
 
+- **Release artifact publishing.** Worth it when we produce downloadable binary releases.
+- **Automated formatting checks (`clang-format`).** Worth it once the team agrees on a shared formatting config.

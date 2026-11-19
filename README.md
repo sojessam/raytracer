@@ -30,8 +30,9 @@ make container  # Open an interactive bash shell inside the Dev Container
 │   ├── PULL_REQUEST_TEMPLATE.md
 │   └── workflows/ci.yml    # GitHub Actions CI running inside the Dev Container
 ├── docs/
-│   ├── adr/                # Architecture Decision Records (0001..0005)
-│   └── discovery/          # Project discovery report
+│   ├── adr/                # Architecture Decision Records (0001..0007)
+│   ├── discovery/          # Project discovery report
+│   └── domain-model.md     # Current domain model (Scene, Shape, Sphere, Plane, Material)
 ├── include/
 │   └── greeter.hpp         # Header for the core library (sample Hello World API)
 ├── src/
@@ -180,10 +181,13 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
 
 - **Contributing Guide**: Read [CONTRIBUTING.md](CONTRIBUTING.md) for instructions on setting up the Dev Container, using `make` shortcuts, practicing TDD, and submitting Pull Requests.
 - **Architecture Decision Records**: Read [`docs/adr/`](docs/adr/) before changing the build system, tools, or test setup:
-  - [0001-dev-container.md](docs/adr/0001-dev-container.md) — Dev Containers for cross-platform development
-  - [0002-cmake.md](docs/adr/0002-cmake.md) — CMake and CTest for building and running tests
-  - [0003-catch2.md](docs/adr/0003-catch2.md) — Catch2 for unit testing and TDD
-  - [0004-makefile-shortcuts.md](docs/adr/0004-makefile-shortcuts.md) — Root `Makefile` shortcuts
-  - [0005-github-actions-ci.md](docs/adr/0005-github-actions-ci.md) — GitHub Actions CI with the Dev Container
+  - [0001-dev-container.md](docs/adr/0001-dev-container.md) — Dev container for development
+  - [0002-cmake.md](docs/adr/0002-cmake.md) — CMake and CTest for building and testing
+  - [0003-catch2.md](docs/adr/0003-catch2.md) — Catch2 for unit testing
+  - [0004-makefile-shortcuts.md](docs/adr/0004-makefile-shortcuts.md) — Root Makefile shortcuts
+  - [0005-github-actions-ci.md](docs/adr/0005-github-actions-ci.md) — Continuous integration with GitHub Actions
+  - [0006-shape-has-a-material.md](docs/adr/0006-shape-has-a-material.md) — A shape has a material
+  - [0007-image-saver.md](docs/adr/0007-image-saver.md) — Image output via ImageSaver and PngSaver
+- **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

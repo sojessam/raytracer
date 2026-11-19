@@ -1,15 +1,16 @@
-# 1. Use Dev Containers for a Cross-Platform Development Environment
+# 1. Dev container for development
 
 ## Context
 
-The team works across different host operating systems (macOS, Linux, and Windows) and editors (VS Code, Zed, and terminal workflows) to build a C++20 raytracer. Installing and maintaining identical versions of C++ compilers (`clang`, `g++`, MSVC), CMake, Ninja, `clangd`, and testing libraries natively on each developer's machine (via Homebrew, `apt`, Nix, or Visual Studio Installer) can lead to environment drift and platform-specific build issues.
+We work across macOS, Linux, and Windows, using different editors like VS Code, Zed, and terminal tools. Setting up compilers, CMake, and `clangd` directly on each developer's machine takes time and leads to different compiler versions and broken builds across platforms.
 
-Alternatives considered:
-- **Native host installation** (using OS package managers such as Homebrew on macOS, `apt` on Debian/Ubuntu, Nix, or Visual Studio tools on Windows).
+We want every developer to have the exact same C++20 environment, ready on the first day.
 
 ## Decision
 
-We will use a **Dev Container** (`.devcontainer/Dockerfile` and `.devcontainer/devcontainer.json`, alongside `docker-compose.yml` for terminal usage) based on `mcr.microsoft.com/devcontainers/base:bookworm` with the C++20 toolchain (`build-essential`, `clang`, `clangd`, `cmake`, `ninja-build`, `lldb`, `gdb`) pre-installed.
+We use a **Dev Container** based on Debian Bookworm with the full C++20 toolchain (`clang`, `g++`, `cmake`, `ninja-build`, `clangd`, debuggers) pre-installed.
+
+Developers on VS Code can open the container directly. Developers using Zed or the terminal can run inside the container through `docker compose run --rm dev`.
 
 ## Status
 
@@ -17,11 +18,12 @@ Proposed
 
 ## Consequences
 
-**Positive:**
-- Every developer gets an identical, reproducible Linux C++20 environment regardless of their host OS.
-- Editor tooling (`clangd`, CMake, Ninja, debuggers) works consistently in VS Code, Zed, and via Docker Compose from the terminal without requiring host-level C++ toolchain installations.
+- Everyone compiles and tests against the exact same Linux C++20 toolchain.
+- `clangd` language support and debuggers work without installing C++ tools on the host.
+- Developers must have Docker installed and running.
+- Builds and containers consume disk space and memory on the host.
 
-**Downsides:**
-- Requires Docker (e.g., Docker Desktop or OrbStack) to be installed and running on the host machine, which adds disk space and memory/CPU overhead.
-- Not all editors natively support the proprietary `vscode-remote://dev-container` URI handler, requiring a `docker compose` terminal fallback when outside supported Dev Container clients.
+## Left out for now
 
+- **Native host toolchain setup.** Worth it if Docker overhead slows down a developer's machine and they prefer local builds.
+- **Multiple container images per compiler.** Worth it when we need to test both GCC and Clang in separate builds.
