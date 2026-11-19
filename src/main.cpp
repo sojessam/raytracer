@@ -1,3 +1,4 @@
+#include "geometry/plane.hpp"
 #include "geometry/sphere.hpp"
 #include "greeter.hpp"
 #include "io/png_saver.hpp"
@@ -7,7 +8,7 @@
 #include "render/camera.hpp"
 #include "render/colour.hpp"
 #include "render/image.hpp"
-#include "render/light.hpp"
+#include "scene/scene.hpp"
 
 #include <iostream>
 #include <memory>
@@ -22,14 +23,19 @@ int main() {
 
   Camera camera(Vector(0, 0, -1), 2.0);
 
-  // Sphere avec LambertShader jaune
-  auto material = std::make_shared<LambertShader>(Colour(1.0, 1.0, 0.0));
-  Sphere sphere(Vector(0, 0, 9), 5, material);
+  // Scene with sun pointing from (-5, 5, 0)
+  Vector toLight(-5.0, 5.0, 0.0);
+  Scene scene(toLight);
 
-  // Light in front of and above-left of the sphere
-  Light light(Vector(-5.0, 5.0, 0.0), Colour(1.0, 1.0, 1.0));
+  // Yellow sphere
+  auto sphereMaterial = std::make_shared<LambertShader>(Colour(1.0, 1.0, 0.0));
+  scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, sphereMaterial));
 
-  Image image = camera.render(sphere, light, imageWidth, imageHeight);
+  // Grey floor under the sphere: plane through (0, -5, 0), normal (0, 1, 0), colour (0.8, 0.8, 0.8)
+  auto floorMaterial = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8));
+  scene.add(std::make_unique<Plane>(Vector(0, -5, 0), Vector(0, 1, 0), floorMaterial));
+
+  Image image = camera.render(scene, imageWidth, imageHeight);
 
   PngSaver saver;
   saver.save(image, "output.png");

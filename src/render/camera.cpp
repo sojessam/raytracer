@@ -1,10 +1,9 @@
 #include "render/camera.hpp"
-#include "geometry/shape.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/colour.hpp"
 #include "render/image.hpp"
-#include "render/light.hpp"
+#include "scene/scene.hpp"
 
 namespace raytracer {
 
@@ -35,49 +34,31 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
   return Ray(_position, direction);
 }
 
-Colour Camera::trace(const Ray &ray, const Shape &shape,
-                     const Light &light) const {
-  auto hitInfo = shape.hit(ray);
+Colour Camera::trace(const Ray &ray, const Scene &scene) const {
+  auto hitInfo = scene.nearestHit(ray);
   if (hitInfo.has_value() && hitInfo->material) {
-    return hitInfo->material->shade(*hitInfo, light);
+    return hitInfo->material->shade(*hitInfo, scene.toLight());
   }
   return Colour(0.0, 0.0, 0.0);
 }
 
-Colour Camera::trace(const Ray &ray, const Shape &shape) const {
-  Light defaultLight(_position, Colour(1.0, 1.0, 1.0));
-  return trace(ray, shape, defaultLight);
-}
-
-void Camera::render(const Shape &shape, const Light &light,
-                    Image &image) const {
+void Camera::render(const Scene &scene, Image &image) const {
   const unsigned int width = image.width();
   const unsigned int height = image.height();
 
   for (unsigned int row = 0; row < height; ++row) {
     for (unsigned int column = 0; column < width; ++column) {
       Ray ray = rayThroughPixel(column, row, width, height);
-      image.setPixel(column, row, trace(ray, shape, light));
+      image.setPixel(column, row, trace(ray, scene));
     }
   }
 }
 
-void Camera::render(const Shape &shape, Image &image) const {
-  Light defaultLight(_position, Colour(1.0, 1.0, 1.0));
-  render(shape, defaultLight, image);
-}
-
-Image Camera::render(const Shape &shape, const Light &light,
-                     unsigned int width, unsigned int height) const {
-  Image image(width, height);
-  render(shape, light, image);
-  return image;
-}
-
-Image Camera::render(const Shape &shape, unsigned int width,
+Image Camera::render(const Scene &scene, unsigned int width,
                      unsigned int height) const {
-  Light defaultLight(_position, Colour(1.0, 1.0, 1.0));
-  return render(shape, defaultLight, width, height);
+  Image image(width, height);
+  render(scene, image);
+  return image;
 }
 
 } // namespace raytracer

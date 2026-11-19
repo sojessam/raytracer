@@ -6,6 +6,7 @@
 #include "render/camera.hpp"
 #include "render/image.hpp"
 #include "render/light.hpp"
+#include "scene/scene.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
@@ -118,17 +119,20 @@ TEST_CASE("Camera ray through pixel with screen width 2, image 512x256",
   }
 }
 
-TEST_CASE("Camera trace calls sphere material shade on hit, returns black on miss",
+TEST_CASE("Camera trace calls scene nearest hit shade, returns black on miss",
           "[camera]") {
   raytracer::Camera camera;
   auto material =
       std::make_shared<raytracer::FlatShader>(raytracer::Colour(0.0, 1.0, 0.0));
-  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 5.0), 2.0, material);
 
   SECTION("ray hitting the sphere returns the sphere's colour") {
+    raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
+    scene.add(std::make_unique<raytracer::Sphere>(
+        raytracer::Vector(0.0, 0.0, 5.0), 2.0, material));
+
     raytracer::Ray hittingRay(raytracer::Vector(0.0, 0.0, 0.0),
                               raytracer::Vector(0.0, 0.0, 1.0));
-    raytracer::Colour result = camera.trace(hittingRay, sphere);
+    raytracer::Colour result = camera.trace(hittingRay, scene);
 
     REQUIRE(result.r() == 0.0);
     REQUIRE(result.g() == 1.0);
@@ -136,9 +140,13 @@ TEST_CASE("Camera trace calls sphere material shade on hit, returns black on mis
   }
 
   SECTION("ray missing the sphere returns black") {
+    raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
+    scene.add(std::make_unique<raytracer::Sphere>(
+        raytracer::Vector(0.0, 0.0, 5.0), 2.0, material));
+
     raytracer::Ray missingRay(raytracer::Vector(0.0, 0.0, 0.0),
                               raytracer::Vector(1.0, 0.0, 0.0));
-    raytracer::Colour result = camera.trace(missingRay, sphere);
+    raytracer::Colour result = camera.trace(missingRay, scene);
 
     REQUIRE(result.r() == 0.0);
     REQUIRE(result.g() == 0.0);
@@ -146,11 +154,13 @@ TEST_CASE("Camera trace calls sphere material shade on hit, returns black on mis
   }
 }
 
-TEST_CASE("Camera renders a sphere to an Image", "[camera]") {
+TEST_CASE("Camera renders a Scene to an Image", "[camera]") {
   raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0), 2.0);
-  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 9.0), 5.0);
+  raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
+  scene.add(std::make_unique<raytracer::Sphere>(
+      raytracer::Vector(0.0, 0.0, 9.0), 5.0));
 
-  raytracer::Image image = camera.render(sphere, 3, 3);
+  raytracer::Image image = camera.render(scene, 3, 3);
 
   // Center pixel (1, 1) directly hits the sphere -> red
   REQUIRE(image.pixel(1, 1).r() == 1.0);
@@ -163,25 +173,25 @@ TEST_CASE("Camera renders a sphere to an Image", "[camera]") {
   REQUIRE(image.pixel(0, 0).b() == 0.0);
 }
 
-TEST_CASE("Camera traces and renders with LambertShader and Light",
+TEST_CASE("Camera traces and renders with LambertShader and Scene toLight",
           "[camera]") {
   raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0), 2.0);
   auto lambert = std::make_shared<raytracer::LambertShader>(
       raytracer::Colour(1.0, 1.0, 0.0));
-  raytracer::Sphere sphere(raytracer::Vector(0.0, 0.0, 9.0), 5.0, lambert);
 
-  raytracer::Light light(raytracer::Vector(0.0, 0.0, -1.0),
-                         raytracer::Colour(1.0, 1.0, 1.0));
+  raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
+  scene.add(std::make_unique<raytracer::Sphere>(
+      raytracer::Vector(0.0, 0.0, 9.0), 5.0, lambert));
 
   raytracer::Ray centerRay(raytracer::Vector(0.0, 0.0, -1.0),
                            raytracer::Vector(0.0, 0.0, 1.0));
-  raytracer::Colour shaded = camera.trace(centerRay, sphere, light);
+  raytracer::Colour shaded = camera.trace(centerRay, scene);
 
   REQUIRE(shaded.r() == 1.0);
   REQUIRE(shaded.g() == 1.0);
   REQUIRE(shaded.b() == 0.0);
 
-  raytracer::Image image = camera.render(sphere, light, 3, 3);
+  raytracer::Image image = camera.render(scene, 3, 3);
   REQUIRE(image.pixel(1, 1).r() == 1.0);
   REQUIRE(image.pixel(1, 1).g() == 1.0);
   REQUIRE(image.pixel(1, 1).b() == 0.0);
@@ -199,11 +209,13 @@ TEST_CASE("Camera renders any Shape polymorphically", "[camera]") {
   };
 
   raytracer::Camera camera;
-  MockShape mockShape;
+  raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
+  scene.add(std::make_unique<MockShape>());
+
   raytracer::Colour colour =
       camera.trace(raytracer::Ray(raytracer::Vector(0, 0, 0),
                                   raytracer::Vector(0, 0, 1)),
-                   mockShape);
+                   scene);
 
   REQUIRE(colour.g() == 1.0);
 }

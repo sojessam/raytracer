@@ -3,12 +3,11 @@
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/colour.hpp"
+#include "render/image.hpp"
 
 namespace raytracer {
 
-class Image;
-class Light;
-class Shape;
+class Scene;
 
 class Camera {
 public:
@@ -27,15 +26,11 @@ public:
                       int imageHeight) const;
 
   // Ray tracing
-  Colour trace(const Ray &ray, const Shape &shape, const Light &light) const;
-  Colour trace(const Ray &ray, const Shape &shape) const;
+  Colour trace(const Ray &ray, const Scene &scene) const;
 
   // Rendering
-  void render(const Shape &shape, const Light &light, Image &image) const;
-  void render(const Shape &shape, Image &image) const;
-  Image render(const Shape &shape, const Light &light, unsigned int width,
-               unsigned int height) const;
-  Image render(const Shape &shape, unsigned int width,
+  void render(const Scene &scene, Image &image) const;
+  Image render(const Scene &scene, unsigned int width,
                unsigned int height) const;
 
 private:
