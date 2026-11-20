@@ -9,7 +9,7 @@ namespace raytracer {
 class PngSaver : public ImageSaver {
 public:
   // Constructors
-  explicit PngSaver(const std::string &filepath = "output.png");
+  explicit PngSaver(const std::string &filepath = "image.png");
 
   // Accessors
   const std::string &filepath() const;

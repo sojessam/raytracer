@@ -47,3 +47,8 @@ TEST_CASE("PngSaver saves an image to a valid PNG file", "[io]") {
 
   std::remove(filename.c_str());
 }
+
+TEST_CASE("PngSaver default filepath is image.png", "[io]") {
+  raytracer::PngSaver saver;
+  REQUIRE(saver.filepath() == "image.png");
+}

@@ -38,7 +38,7 @@ int main() {
   Image image = camera.render(scene, imageWidth, imageHeight);
 
   PngSaver saver;
-  saver.save(image, "output.png");
+  saver.save(image, "image.png");
 
   return 0;
 }
