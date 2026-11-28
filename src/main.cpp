@@ -36,11 +36,12 @@ int main() {
   auto floorMaterial = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8));
   scene.add(std::make_unique<Plane>(Vector(0, -5, 0), Vector(0, 1, 0), floorMaterial));
 
-  // Red triangle standing on the floor, in front of the sphere. Its normal is
-  // (B - A) x (C - A) = (3, 7, 0) x (6, 0, 0) = (0, 0, -42): towards the camera
+  // Red triangle in front of the sphere, with its 3 corners inside the frame.
+  // Its normal is (B - A) x (C - A) = (2, 7, 0) x (5, 0, 0) = (0, 0, -35):
+  // towards the camera
   auto triangleMaterial = std::make_shared<LambertShader>(Colour(1.0, 0.2, 0.2));
-  scene.add(std::make_unique<Triangle>(Vector(-6, -5, 4), Vector(-3, 2, 4),
-                                       Vector(0, -5, 4), triangleMaterial));
+  scene.add(std::make_unique<Triangle>(Vector(-4, -4, 4), Vector(-2, 3, 4),
+                                       Vector(1, -4, 4), triangleMaterial));
 
   Image image = camera.render(scene, imageWidth, imageHeight);
 

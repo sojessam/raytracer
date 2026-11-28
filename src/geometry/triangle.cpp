@@ -1,4 +1,5 @@
 #include "geometry/triangle.hpp"
+#include "material/flat_shader.hpp"
 
 #include <cmath>
 #include <utility>
@@ -9,7 +10,11 @@ Triangle::Triangle(const Vector &a, const Vector &b, const Vector &c,
                    std::shared_ptr<Material> material)
     : _a(a), _edge1(b - a), _edge2(c - a),
       _normal(_edge1.cross(_edge2).normalised()),
-      _material(std::move(material)) {}
+      _material(std::move(material)) {
+  if (!_material) {
+    _material = std::make_shared<FlatShader>(Colour(1.0, 0.0, 0.0));
+  }
+}
 
 // Solves O + tD = A + u(B - A) + v(C - A) for t, u, v.
 // The point is inside the triangle when u >= 0, v >= 0 and u + v <= 1.

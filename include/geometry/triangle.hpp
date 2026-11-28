@@ -17,7 +17,7 @@ class Triangle : public Shape {
 public:
   // Constructor
   Triangle(const Vector &a, const Vector &b, const Vector &c,
-           std::shared_ptr<Material> material);
+           std::shared_ptr<Material> material = nullptr);
 
   // Ray intersection (Moller-Trumbore)
   std::optional<Hit> hit(const Ray &ray) const override;

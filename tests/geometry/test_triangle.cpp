@@ -99,3 +99,16 @@ TEST_CASE("Triangle normal follows the order of the corners", "[triangle]") {
     REQUIRE_THAT(hit->normal.z(), WithinAbs(-1.0, 1e-9));
   }
 }
+
+TEST_CASE("Triangle without a material is red, like Sphere", "[triangle]") {
+  Triangle triangle(Vector(0.0, 0.0, 0.0), Vector(4.0, 0.0, 0.0),
+                    Vector(0.0, 4.0, 0.0));
+
+  auto hit = triangle.hit(Ray(Vector(1.0, 1.0, -5.0), Vector(0.0, 0.0, 1.0)));
+
+  REQUIRE(hit.has_value());
+  REQUIRE(hit->material != nullptr);
+  REQUIRE(hit->material->shade().r() == 1.0);
+  REQUIRE(hit->material->shade().g() == 0.0);
+  REQUIRE(hit->material->shade().b() == 0.0);
+}
