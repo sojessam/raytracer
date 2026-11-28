@@ -112,3 +112,14 @@ TEST_CASE("Triangle without a material is red, like Sphere", "[triangle]") {
   REQUIRE(hit->material->shade().g() == 0.0);
   REQUIRE(hit->material->shade().b() == 0.0);
 }
+
+TEST_CASE("Triangle gives back its material", "[triangle]") {
+  auto greenMaterial = std::make_shared<FlatShader>(Colour(0.0, 1.0, 0.0));
+  Triangle triangle(Vector(0.0, 0.0, 0.0), Vector(4.0, 0.0, 0.0),
+                    Vector(0.0, 4.0, 0.0), greenMaterial);
+
+  REQUIRE(triangle.materialPtr() == greenMaterial);
+  REQUIRE(triangle.material().shade().r() == 0.0);
+  REQUIRE(triangle.material().shade().g() == 1.0);
+  REQUIRE(triangle.material().shade().b() == 0.0);
+}

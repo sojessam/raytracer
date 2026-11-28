@@ -16,6 +16,10 @@ Triangle::Triangle(const Vector &a, const Vector &b, const Vector &c,
   }
 }
 
+const Material &Triangle::material() const { return *_material; }
+
+std::shared_ptr<Material> Triangle::materialPtr() const { return _material; }
+
 // Solves O + tD = A + u(B - A) + v(C - A) for t, u, v.
 // The point is inside the triangle when u >= 0, v >= 0 and u + v <= 1.
 std::optional<Hit> Triangle::hit(const Ray &ray) const {

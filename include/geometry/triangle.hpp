@@ -19,6 +19,10 @@ public:
   Triangle(const Vector &a, const Vector &b, const Vector &c,
            std::shared_ptr<Material> material = nullptr);
 
+  // Accessors
+  const Material &material() const;
+  std::shared_ptr<Material> materialPtr() const;
+
   // Ray intersection (Moller-Trumbore)
   std::optional<Hit> hit(const Ray &ray) const override;
 
