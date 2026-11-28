@@ -44,6 +44,17 @@ if(NOT lodepng_POPULATED)
     target_include_directories(lodepng SYSTEM PUBLIC ${lodepng_SOURCE_DIR})
 endif()
 
+# stb: single-header image libraries; stb_image_write encodes JPEG, stb_image
+# decodes it in the tests (pinned to commit 6b5799b, see ADR 0008)
+FetchContent_Declare(
+    stb
+    GIT_REPOSITORY https://github.com/nothings/stb.git
+    GIT_TAG 6b5799bae8a1fe3792691ef4b72ae26434c3e799
+)
+FetchContent_MakeAvailable(stb)
+add_library(stb INTERFACE)
+target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
+
 # ------------------------------------------------------------------------------
 # Core Library Target (raytracer_core)
 # ------------------------------------------------------------------------------
@@ -55,11 +66,13 @@ add_library(raytracer_core
     src/math/ray.cpp
     src/geometry/sphere.cpp
     src/geometry/plane.cpp
+    src/geometry/triangle.cpp
     src/render/camera.cpp
     src/render/colour.cpp
     src/render/image.cpp
     src/render/light.cpp
     src/io/png_saver.cpp
+    src/io/jpeg_saver.cpp
     src/material/flat_shader.cpp
     src/material/lambert_shader.cpp
     src/scene/scene.cpp
@@ -73,6 +86,7 @@ target_include_directories(raytracer_core
 target_link_libraries(raytracer_core
     PRIVATE
         lodepng
+        stb
         project_warnings
 )
 
@@ -117,12 +131,14 @@ if(BUILD_TESTING)
         tests/geometry/test_hit_info.cpp
         tests/geometry/test_sphere.cpp
         tests/geometry/test_plane.cpp
+        tests/geometry/test_triangle.cpp
         tests/scene/test_scene.cpp
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
         tests/render/test_image.cpp
         tests/render/test_light.cpp
         tests/io/test_png_saver.cpp
+        tests/io/test_jpeg_saver.cpp
         tests/material/test_flat_shader.cpp
         tests/material/test_lambert_shader.cpp
     )
@@ -131,6 +147,7 @@ if(BUILD_TESTING)
         PRIVATE
             raytracer_core
             lodepng
+            stb
             Catch2::Catch2WithMain
             project_warnings
     )
