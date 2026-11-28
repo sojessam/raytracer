@@ -121,3 +121,29 @@ TEST_CASE("Vector normalisation", "[vector]") {
     REQUIRE_THAT(v.normalised().length(), WithinAbs(1.0, 1e-9));
   }
 }
+
+TEST_CASE("Vector cross product", "[vector]") {
+  SECTION("(1, 0, 0).cross((0, 1, 0)) is (0, 0, 1)") {
+    raytracer::Vector result =
+        raytracer::Vector(1.0, 0.0, 0.0).cross(raytracer::Vector(0.0, 1.0, 0.0));
+    REQUIRE(result.x() == 0.0);
+    REQUIRE(result.y() == 0.0);
+    REQUIRE(result.z() == 1.0);
+  }
+
+  SECTION("(1, 2, 3).cross((4, 5, 6)) is (-3, 6, -3)") {
+    raytracer::Vector result =
+        raytracer::Vector(1.0, 2.0, 3.0).cross(raytracer::Vector(4.0, 5.0, 6.0));
+    REQUIRE(result.x() == -3.0);
+    REQUIRE(result.y() == 6.0);
+    REQUIRE(result.z() == -3.0);
+  }
+
+  SECTION("(4, 5, 6).cross((1, 2, 3)) is (3, -6, 3): the order matters") {
+    raytracer::Vector result =
+        raytracer::Vector(4.0, 5.0, 6.0).cross(raytracer::Vector(1.0, 2.0, 3.0));
+    REQUIRE(result.x() == 3.0);
+    REQUIRE(result.y() == -6.0);
+    REQUIRE(result.z() == 3.0);
+  }
+}
