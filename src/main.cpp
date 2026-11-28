@@ -1,7 +1,8 @@
 #include "geometry/plane.hpp"
 #include "geometry/sphere.hpp"
+#include "geometry/triangle.hpp"
 #include "greeter.hpp"
-#include "io/png_saver.hpp"
+#include "io/jpeg_saver.hpp"
 #include "material/lambert_shader.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
@@ -35,10 +36,16 @@ int main() {
   auto floorMaterial = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8));
   scene.add(std::make_unique<Plane>(Vector(0, -5, 0), Vector(0, 1, 0), floorMaterial));
 
+  // Red triangle standing on the floor, in front of the sphere. Its normal is
+  // (B - A) x (C - A) = (3, 7, 0) x (6, 0, 0) = (0, 0, -42): towards the camera
+  auto triangleMaterial = std::make_shared<LambertShader>(Colour(1.0, 0.2, 0.2));
+  scene.add(std::make_unique<Triangle>(Vector(-6, -5, 4), Vector(-3, 2, 4),
+                                       Vector(0, -5, 4), triangleMaterial));
+
   Image image = camera.render(scene, imageWidth, imageHeight);
 
-  PngSaver saver;
-  saver.save(image, "image.png");
+  JpegSaver saver;
+  saver.save(image, "image.jpg");
 
   return 0;
 }
