@@ -1,6 +1,6 @@
 # Domain model
 
-This is the domain model as the code stands today. A `Sphere` has a `Material`. `Plane` is the second shape, and like `Sphere` it has a `Material`. Both are `Shape`s. A `Scene` holds the shapes, together with the sun.
+This is the domain model as the code stands today. A `Sphere` has a `Material`. `Plane` and `Triangle` are the other shapes, and like `Sphere` each has a `Material`. All three are `Shape`s. A `Scene` holds the shapes, together with the sun.
 
 ```mermaid
 classDiagram
@@ -32,6 +32,15 @@ classDiagram
         +hit(Ray ray) optional~Hit~
     }
 
+    class Triangle {
+        -Vector _a
+        -Vector _edge1
+        -Vector _edge2
+        -Vector _normal
+        -shared_ptr~Material~ _material
+        +hit(Ray ray) optional~Hit~
+    }
+
     class Material {
         <<interface>>
         +shade(Hit hit, Vector toLight) Colour
@@ -40,15 +49,17 @@ classDiagram
     Scene "1" *-- "0..*" Shape : holds
     Shape <|.. Sphere
     Shape <|.. Plane
+    Shape <|.. Triangle
     Sphere "0..*" o-- "1" Material : has
     Plane "0..*" o-- "1" Material : has
+    Triangle "0..*" o-- "1" Material : has
 ```
 
 ## Reading the figure
 
 - **Scene** owns its shapes through `std::unique_ptr<Shape>`, which is why the figure uses composition (`*--`). It also keeps the sun, `_toLight`: the direction from a surface towards the light. The constructor normalises it, so it is always a unit vector. `nearestHit` asks every shape for its hit and keeps the one with the smallest `t`.
 - **Shape** is the abstraction the scene works with. It has one method, and the contract is: return the nearest hit in front of the ray's origin, with `t > 0` and a unit normal, or nothing.
-- **Sphere** and **Plane** are the two kinds of shape. `Plane` normalises its normal in its constructor.
+- **Sphere**, **Plane** and **Triangle** are the three kinds of shape. `Plane` normalises its normal in its constructor. `Triangle` keeps one corner and two edges, and computes its normal once, as `(b - a) x (c - a)`, so the order of the corners decides which side it faces. Its `hit` uses the Möller-Trumbore algorithm.
 - **Material** is held through `std::shared_ptr`, so one material can be shared by several shapes, which is why the figure uses aggregation (`o--`). There are two implementations, `FlatShader` and `LambertShader`. `shade` expects unit vectors.
 - "A shape *has* a material, it is not a kind of material" is an architecture decision: see [ADR 0006](adr/0006-shape-has-a-material.md).
 
