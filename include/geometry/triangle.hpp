@@ -11,8 +11,8 @@
 
 namespace raytracer {
 
-// The normal is (b - a) x (c - a): list the corners counter-clockwise, as
-// seen from the side the normal should face.
+// The normal is (b - a) x (c - a), so the order of the corners decides which
+// side it faces. Swap two corners to turn it over.
 class Triangle : public Shape {
 public:
   // Constructor
