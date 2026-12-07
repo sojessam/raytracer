@@ -25,6 +25,9 @@ namespace {
 
 Vector readVertex(std::istream &words, const std::string &source,
                   std::size_t lineNumber) {
+  // A classic-locale stream, not std::from_chars: some standard libraries
+  // (older libc++) lack from_chars for double. The classic locale keeps '.'
+  // as the decimal separator whatever the user's locale.
   std::array<double, 3> coordinates;
   for (double &coordinate : coordinates) {
     std::string token;
@@ -58,6 +61,26 @@ std::size_t vertexIndex(std::string_view corner, std::size_t vertexCount,
   return result - 1;
 }
 
+// Reads the corners of an `f` record and appends its triangles.
+void readFace(std::istream &words, const std::vector<Vector> &vertices,
+              const std::shared_ptr<Material> &material,
+              std::vector<Triangle> &triangles, const std::string &source,
+              std::size_t lineNumber) {
+  std::vector<std::size_t> corners;
+  std::string corner;
+  while (words >> corner) {
+    corners.push_back(vertexIndex(corner, vertices.size(), source, lineNumber));
+  }
+  if (corners.size() < 3) {
+    invalidObj(source, lineNumber, "OBJ face requires at least three vertices");
+  }
+  // Fan: (0, 1, 2), (0, 2, 3)... works for convex faces.
+  for (std::size_t i = 2; i < corners.size(); ++i) {
+    triangles.emplace_back(vertices[corners[0]], vertices[corners[i - 1]],
+                           vertices[corners[i]], material);
+  }
+}
+
 Mesh readMesh(std::istream &input, const std::string &source,
               const std::shared_ptr<Material> &material) {
   std::vector<Vector> vertices;
@@ -77,21 +100,7 @@ Mesh readMesh(std::istream &input, const std::string &source,
     if (keyword == "v") {
       vertices.push_back(readVertex(words, source, lineNumber));
     } else if (keyword == "f") {
-      std::vector<std::size_t> corners;
-      std::string corner;
-      while (words >> corner) {
-        corners.push_back(
-            vertexIndex(corner, vertices.size(), source, lineNumber));
-      }
-      if (corners.size() < 3) {
-        invalidObj(source, lineNumber,
-                   "OBJ face requires at least three vertices");
-      }
-      // Fan: (0, 1, 2), (0, 2, 3)... works for convex faces.
-      for (std::size_t i = 2; i < corners.size(); ++i) {
-        triangles.emplace_back(vertices[corners[0]], vertices[corners[i - 1]],
-                               vertices[corners[i]], material);
-      }
+      readFace(words, vertices, material, triangles, source, lineNumber);
     }
   }
 
