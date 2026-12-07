@@ -1,19 +1,44 @@
 #include "render/camera.hpp"
 
+#include <cmath>
+#include <stdexcept>
+
 namespace raytracer {
 
-Camera::Camera() : _position(0.0, 0.0, 0.0), _screenWidth(2.0) {}
+Camera::Camera() : Camera(Vector()) {}
 
 Camera::Camera(const Vector &position, double screenWidth)
-    : _position(position), _screenWidth(screenWidth) {}
+    : Camera(position, position + Vector(0, 0, 1), screenWidth) {}
+
+Camera::Camera(const Vector &position, const Vector &screenCentre,
+               double screenWidth)
+    : _position(position), _screenCentre(screenCentre), _screenWidth(screenWidth) {
+  const Vector view = _screenCentre - _position;
+  const double distance = view.length();
+  if (!std::isfinite(distance) || distance <= 0.0) {
+    throw std::invalid_argument("Camera screenCentre must differ from the eye");
+  }
+  if (!std::isfinite(screenWidth) || screenWidth <= 0.0) {
+    throw std::invalid_argument("Camera screenWidth must be positive and finite");
+  }
+
+  _direction = view * (1.0 / distance);
+  const Vector worldUp = std::abs(_direction.y()) < 1.0 - 1e-12
+                             ? Vector(0, 1, 0)
+                             : Vector(0, 0, -1);
+  _right = worldUp.cross(_direction).normalised();
+  _up = _direction.cross(_right);
+}
 
 const Vector &Camera::position() const { return _position; }
 
-Vector Camera::direction() const { return Vector(0.0, 0.0, 1.0); }
+Vector Camera::direction() const { return _direction; }
 
 double Camera::screenWidth() const { return _screenWidth; }
 
-Ray Camera::rayThroughCenter() const { return Ray(_position, direction()); }
+Ray Camera::rayThroughCenter() const {
+  return Ray(_position, _screenCentre - _position);
+}
 
 Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
                             int imageHeight) const {
@@ -23,10 +48,8 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
   double x = ((column + 0.5) - (imageWidth / 2.0)) * pixelSize;
   double y = -((row + 0.5) - (imageHeight / 2.0)) * pixelSize;
 
-  Vector pixelPosition(x, y, 0);
-  Vector direction = pixelPosition - _position;
-
-  return Ray(_position, direction);
+  const Vector toPixel = (_screenCentre - _position) + _right * x + _up * y;
+  return Ray(_position, toPixel);
 }
 
 } // namespace raytracer

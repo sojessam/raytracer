@@ -3,6 +3,7 @@
 #include "render/camera.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <stdexcept>
 
 TEST_CASE("Camera defaults to the origin", "[camera]") {
   raytracer::Camera camera;
@@ -20,12 +21,28 @@ TEST_CASE("Camera stores its position", "[camera]") {
   REQUIRE(camera.position().z() == -5.0);
 }
 
-TEST_CASE("Camera always faces the positive Z axis", "[camera]") {
+TEST_CASE("Camera faces positive Z by default", "[camera]") {
   raytracer::Camera camera(raytracer::Vector(3.0, -2.0, 7.0));
 
   REQUIRE(camera.direction().x() == 0.0);
   REQUIRE(camera.direction().y() == 0.0);
   REQUIRE(camera.direction().z() == 1.0);
+}
+
+TEST_CASE("Camera projects pixels in the plane facing its screen centre",
+          "[camera]") {
+  const raytracer::Vector eye(1, 2, 3);
+  const raytracer::Camera camera(eye, raytracer::Vector(4, 2, 3), 3);
+  const auto middle = camera.rayThroughPixel(1, 1, 3, 3).direction();
+  const auto topRight = camera.rayThroughPixel(2, 0, 3, 3).direction();
+
+  REQUIRE(middle.x() == 3.0);
+  REQUIRE(middle.y() == 0.0);
+  REQUIRE(middle.z() == 0.0);
+  REQUIRE(topRight.x() == 3.0);
+  REQUIRE(topRight.y() == 1.0);
+  REQUIRE(topRight.z() == -1.0);
+  REQUIRE_THROWS_AS(raytracer::Camera(eye, eye, 3), std::invalid_argument);
 }
 
 TEST_CASE("Camera ray through center starts at the camera, along its direction",

@@ -10,6 +10,7 @@ public:
   // Constructors
   Camera();
   explicit Camera(const Vector &position, double screenWidth = 2.0);
+  Camera(const Vector &position, const Vector &screenCentre, double screenWidth);
 
   // Accessors
   const Vector &position() const;
@@ -23,6 +24,10 @@ public:
 
 private:
   Vector _position;
+  Vector _screenCentre;
+  Vector _direction;
+  Vector _right;
+  Vector _up;
   double _screenWidth;
 };
 

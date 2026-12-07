@@ -3,10 +3,17 @@
 #include "render/light.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <stdexcept>
 
 namespace raytracer {
 
-LambertShader::LambertShader(const Colour &colour) : _colour(colour) {}
+LambertShader::LambertShader(const Colour &colour, double reflectivity)
+    : _colour(colour), _reflectivity(reflectivity) {
+  if (!std::isfinite(reflectivity) || reflectivity < 0.0 || reflectivity > 1.0) {
+    throw std::invalid_argument("Lambert reflectivity must be in [0, 1]");
+  }
+}
 
 const Colour &LambertShader::colour() const { return _colour; }
 
@@ -24,5 +31,7 @@ Colour LambertShader::shade(const HitInfo &hit, const Light &light) const {
 }
 
 Colour LambertShader::shade() const { return _colour; }
+
+double LambertShader::reflectivity() const { return _reflectivity; }
 
 } // namespace raytracer
