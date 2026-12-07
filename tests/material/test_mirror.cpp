@@ -45,3 +45,14 @@ TEST_CASE("Mirror's own surface is black: all its colour comes from what it "
   REQUIRE(shaded.g() == 0.0);
   REQUIRE(shaded.b() == 0.0);
 }
+
+TEST_CASE("Mirror keeps the other Material::shade overloads visible",
+          "[material]") {
+  Mirror mirror;
+
+  Colour shaded = mirror.shade();
+
+  REQUIRE(shaded.r() == 0.0);
+  REQUIRE(shaded.g() == 0.0);
+  REQUIRE(shaded.b() == 0.0);
+}
