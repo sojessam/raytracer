@@ -30,7 +30,7 @@ make container  # Open an interactive bash shell inside the Dev Container
 │   ├── PULL_REQUEST_TEMPLATE.md
 │   └── workflows/ci.yml    # GitHub Actions CI running inside the Dev Container
 ├── docs/
-│   ├── adr/                # Architecture Decision Records (0001..0009)
+│   ├── adr/                # Architecture Decision Records
 │   ├── discovery/          # Project discovery report
 │   └── domain-model.md     # Current domain model (Scene, Shape, Sphere, Plane, Material)
 ├── include/
@@ -190,7 +190,7 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0007-image-saver.md](docs/adr/0007-image-saver.md) — Image output via ImageSaver and PngSaver
   - [0008-jpeg-saver-stb.md](docs/adr/0008-jpeg-saver-stb.md) — JPEG output via JpegSaver and stb_image_write
   - [0009-mirrors-reflectivity.md](docs/adr/0009-mirrors-reflectivity.md) — Mirrors with material reflectivity and a dedicated ray tracer
-  - [0010-mesh-and-obj-loader.md](docs/adr/0009-mesh-and-obj-loader.md) — Models as a Mesh of triangles, read from OBJ files
+  - [0010-mesh-and-obj-loader.md](docs/adr/0010-mesh-and-obj-loader.md) — Models as a Mesh of triangles, read from OBJ files
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

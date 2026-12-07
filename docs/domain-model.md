@@ -77,8 +77,8 @@ classDiagram
 
 - **Scene** owns its shapes through `std::unique_ptr<Shape>`, which is why the figure uses composition (`*--`). It also keeps the sun, `_toLight`: the direction from a surface towards the light. The constructor normalises it, so it is always a unit vector. `nearestHit` asks every shape for its hit and keeps the one with the smallest `t`.
 - **Shape** is the abstraction the scene works with. It has one method, and the contract is: return the nearest hit in front of the ray's origin, with `t > 0` and a unit normal, or nothing.
-- **Sphere**, **Plane** and **Triangle** are the three kinds of shape. `Plane` normalises its normal in its constructor. `Triangle` keeps one corner and two edges, and computes its normal once, as `(b - a) x (c - a)`, so the order of the corners decides which side it faces. Its `hit` uses the Möller-Trumbore algorithm.
-- **Mesh** is a model: it owns its triangles and returns the nearest of their hits, so the scene treats it like any other shape. `ObjLoader` builds one from an OBJ file: see [ADR 0009](adr/0009-mesh-and-obj-loader.md).
+- **Sphere**, **Plane** and **Triangle** are the primitive shapes. `Plane` normalises its normal in its constructor. `Triangle` keeps one corner and two edges, and computes its normal once, as `(b - a) x (c - a)`, so the order of the corners decides which side it faces. Its `hit` uses the Möller-Trumbore algorithm.
+- **Mesh** owns its triangles and returns the nearest of their hits. `ObjLoader` builds it from an OBJ file. [ADR 0010](adr/0010-mesh-and-obj-loader.md)
 - **Material** is held through `std::shared_ptr`, so one material can be shared by several shapes, which is why the figure uses aggregation (`o--`). There are three implementations, `FlatShader`, `LambertShader` and `Mirror`; only `Mirror` is in the figure, because it is the only one with a reflectivity above 0. `shade` expects unit vectors.
 - "A shape *has* a material, it is not a kind of material" is an architecture decision: see [ADR 0006](adr/0006-shape-has-a-material.md).
 

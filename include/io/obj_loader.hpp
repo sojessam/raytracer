@@ -9,16 +9,16 @@
 
 namespace raytracer {
 
-// Reads the geometry of a Wavefront OBJ file: vertices ("v x y z") and faces
-// ("f 1 2 3"). A face with more than 3 corners is split into triangles.
-// Every other line (normals, texture coordinates, materials...) is ignored.
+// Reads OBJ vertex positions and faces with positive vertex indices.
+// Convex faces with more than three corners are triangulated in order.
+// Comments and non-geometry records are ignored.
 class ObjLoader {
 public:
-  // Throws std::runtime_error if the file cannot be opened or is invalid
+  // Throws std::runtime_error for unreadable files or invalid geometry records.
   Mesh load(const std::string &filepath,
             std::shared_ptr<Material> material = nullptr) const;
 
-  // Throws std::runtime_error if a face uses a vertex that does not exist
+  // Throws std::runtime_error with the stream line for invalid geometry records.
   Mesh read(std::istream &input,
             std::shared_ptr<Material> material = nullptr) const;
 };

@@ -1,4 +1,4 @@
-# 9. Models as a Mesh of triangles, read from OBJ files by ObjLoader
+# 10. Models as a Mesh of triangles, read from OBJ files by ObjLoader
 
 ## Context
 
@@ -10,14 +10,15 @@ We compared these options for reading OBJ files:
 
 | Option | Licence | Integration | Notes |
 |---|---|---|---|
-| **Our own `ObjLoader`** | — | About 40 lines, no dependency | Reads `v` and `f` lines, which is all the geometry we render today. |
+| **Our own `ObjLoader`** | — | No dependency | Reads `v` and `f` lines, which is all the geometry we render today. |
 | tinyobjloader | MIT | One header, fetched with `FetchContent` | Complete: materials (`.mtl`), normals, texture coordinates, negative indices. Most of it we would not use yet. |
 | Assimp | BSD | Big CMake build, many dependencies | Reads dozens of formats. Far too heavy for one format. |
 
 ## Decision
 
 - **`Mesh` is a `Shape`** that holds a `std::vector<Triangle>`. Its `hit` returns the nearest hit among its triangles. `Scene` and `Camera` do not change.
-- **`ObjLoader`** (in `io/`, like the image savers) turns an OBJ file into a `Mesh`. It reads `v x y z` and `f a b c ...`, keeps only the vertex index of `a/b/c`, splits faces with more than 3 corners into a fan of triangles, and ignores every other line. It throws `std::runtime_error` when the file cannot be opened or a face names a missing vertex.
+- **`ObjLoader`** (in `io/`, like the image savers) turns an OBJ file into a `Mesh`. It reads the first three finite coordinates of each vertex and the positive vertex index of each face corner. It triangulates convex faces as a fan, and ignores comments and unsupported records.
+- Invalid geometry records report the input file and line in a `std::runtime_error`. Faces require at least three corners and must reference existing vertices.
 - `read(std::istream &)` does the parsing, so the tests need no files. `load(filepath)` opens the file and calls it.
 - The whole mesh gets one material, passed to the loader ([ADR 0006](0006-shape-has-a-material.md)).
 - Model files live in `assets/models/`. `.gitignore` ignores `*.obj` (compiled objects), so it has an exception for that folder.
