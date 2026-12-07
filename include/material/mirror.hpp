@@ -15,6 +15,7 @@ public:
   explicit Mirror(double reflectivity = 1.0);
 
   // Material implementation
+  using Material::shade;
   Colour shade(const HitInfo &hit, const Vector &toLight) const override;
   double reflectivity() const override;
 
