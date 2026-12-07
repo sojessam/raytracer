@@ -77,4 +77,5 @@ None of these classes are in the figure, but they all work with it:
 
 - `Ray` (origin, direction) is the input of `Shape::hit`.
 - `Hit` (`t`, point, normal, material) is its output. It carries the material of the shape that was hit, so the caller can shade without knowing which shape it was.
-- `Camera` builds one ray per pixel, calls `Scene::nearestHit`, and then calls `Material::shade` with the scene's sun to get a `Colour`. When the material has a reflectivity above 0, it also traces the reflected ray (`Vector::reflected`) and mixes what that ray sees into the colour, for up to 5 bounces: see [ADR 0009](adr/0009-mirrors-reflectivity.md).
+- `Camera` defines the viewpoint and generates the primary ray through a pixel.
+- `RayTracer` renders an image by asking the camera for one primary ray per pixel. It finds the nearest hit with `Scene::nearestHit` and shades it using `Material::shade` and the scene's sun. For a reflective material, it traces the reflected ray and blends its colour with the local shade. The default limit is five bounces. [ADR 0009](adr/0009-mirrors-reflectivity.md)

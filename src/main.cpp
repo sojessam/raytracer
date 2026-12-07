@@ -5,11 +5,11 @@
 #include "io/jpeg_saver.hpp"
 #include "material/lambert_shader.hpp"
 #include "material/mirror.hpp"
-#include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
 #include "render/colour.hpp"
 #include "render/image.hpp"
+#include "render/ray_tracer.hpp"
 #include "scene/scene.hpp"
 
 #include <iostream>
@@ -49,7 +49,8 @@ int main() {
   auto mirrorMaterial = std::make_shared<Mirror>(0.9);
   scene.add(std::make_unique<Sphere>(Vector(5, -3, 4), 2, mirrorMaterial));
 
-  Image image = camera.render(scene, imageWidth, imageHeight);
+  RayTracer tracer;
+  Image image = tracer.render(camera, scene, imageWidth, imageHeight);
 
   JpegSaver saver;
   saver.save(image, "image.jpg");

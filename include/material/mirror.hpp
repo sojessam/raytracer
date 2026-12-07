@@ -8,10 +8,10 @@ namespace raytracer {
 struct HitInfo;
 class Vector;
 
-// A black surface that reflects: the camera adds what it sees (see ADR 0009).
+// A black surface that reflects its surroundings (see ADR 0009).
 class Mirror : public Material {
 public:
-  // Constructor
+  // Throws std::invalid_argument if reflectivity is outside [0, 1] or non-finite.
   explicit Mirror(double reflectivity = 1.0);
 
   // Material implementation

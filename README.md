@@ -189,7 +189,7 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0006-shape-has-a-material.md](docs/adr/0006-shape-has-a-material.md) — A shape has a material
   - [0007-image-saver.md](docs/adr/0007-image-saver.md) — Image output via ImageSaver and PngSaver
   - [0008-jpeg-saver-stb.md](docs/adr/0008-jpeg-saver-stb.md) — JPEG output via JpegSaver and stb_image_write
-  - [0009-mirrors-reflectivity.md](docs/adr/0009-mirrors-reflectivity.md) — Mirrors: materials give a reflectivity, the camera traces the bounce
+  - [0009-mirrors-reflectivity.md](docs/adr/0009-mirrors-reflectivity.md) — Mirrors with material reflectivity and a dedicated ray tracer
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).
