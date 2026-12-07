@@ -6,7 +6,6 @@
 namespace raytracer {
 
 struct HitInfo;
-class Vector;
 
 // A black surface that reflects its surroundings (see ADR 0009).
 class Mirror : public Material {
@@ -15,7 +14,8 @@ public:
   explicit Mirror(double reflectivity = 1.0);
 
   // Material implementation
-  Colour shade(const HitInfo &hit, const Vector &toLight) const override;
+  Colour shade(const HitInfo &hit,
+               const DirectionalLighting &lighting) const override;
   double reflectivity() const override;
 
 private:

@@ -9,6 +9,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <memory>
+#include <stdexcept>
 
 using Catch::Matchers::WithinAbs;
 using raytracer::Colour;
@@ -25,6 +26,24 @@ TEST_CASE("Scene normalises toLight", "[scene]") {
   REQUIRE_THAT(scene.toLight().x(), WithinAbs(0.0, 1e-9));
   REQUIRE_THAT(scene.toLight().y(), WithinAbs(0.6, 1e-9));
   REQUIRE_THAT(scene.toLight().z(), WithinAbs(-0.8, 1e-9));
+}
+
+TEST_CASE("Scene stores ambient light in the unit interval", "[scene]") {
+  const Vector toLight(0, 1, 0);
+  REQUIRE(Scene(toLight).ambient() == 0.0);
+  REQUIRE(Scene(toLight, 0.2).ambient() == 0.2);
+  REQUIRE_THROWS_AS(Scene(toLight, -0.1), std::invalid_argument);
+  REQUIRE_THROWS_AS(Scene(toLight, 1.1), std::invalid_argument);
+}
+
+TEST_CASE("Scene only counts intersections ahead of the shadow ray",
+          "[scene]") {
+  Scene scene(Vector(0, 0, 1));
+  const Ray ray(Vector(), scene.toLight());
+  scene.add(std::make_unique<Sphere>(Vector(0, 0, -2), 1.0));
+  REQUIRE_FALSE(scene.occluded(ray));
+  scene.add(std::make_unique<Sphere>(Vector(0, 0, 2), 1.0));
+  REQUIRE(scene.occluded(ray));
 }
 
 TEST_CASE("Scene stores toLight and finds nearest hit among shapes",

@@ -38,7 +38,8 @@ TEST_CASE("Mirror's own surface is black: all its colour comes from what it "
   Mirror mirror(1.0);
   HitInfo hit(Vector(0.0, 0.0, 0.0), Vector(0.0, 1.0, 0.0), nullptr);
 
-  Colour shaded = mirror.shade(hit, Vector(0.0, 1.0, 0.0));
+  Colour shaded = mirror.shade(
+      hit, raytracer::DirectionalLighting{Vector(0.0, 1.0, 0.0)});
 
   REQUIRE(shaded.r() == 0.0);
   REQUIRE(shaded.g() == 0.0);

@@ -10,17 +10,17 @@ LambertShader::LambertShader(const Colour &colour) : _colour(colour) {}
 
 const Colour &LambertShader::colour() const { return _colour; }
 
-Colour LambertShader::shade(const HitInfo &hit, const Vector &toLight) const {
-  Vector lightDir = toLight.normalised();
-  double dot = hit.normal.dot(lightDir);
-  double intensity = std::max(0.0, dot);
-
-  return _colour * intensity;
+Colour LambertShader::shade(const HitInfo &hit,
+                            const DirectionalLighting &lighting) const {
+  const double diffuse = lighting.sunVisible
+                             ? std::max(0.0, hit.normal.dot(lighting.toLight))
+                             : 0.0;
+  return _colour * (lighting.ambient + (1.0 - lighting.ambient) * diffuse);
 }
 
 Colour LambertShader::shade(const HitInfo &hit, const Light &light) const {
   Vector toLight = (light.position() - hit.point).normalised();
-  return shade(hit, toLight) * light.colour();
+  return shade(hit, DirectionalLighting{toLight}) * light.colour();
 }
 
 Colour LambertShader::shade() const { return _colour; }

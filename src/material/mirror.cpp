@@ -11,10 +11,8 @@ Mirror::Mirror(double reflectivity) : _reflectivity(reflectivity) {
   }
 }
 
-Colour Mirror::shade(const HitInfo &hit, const Vector &toLight) const {
-  (void)hit;
-  (void)toLight;
-  return Colour(0.0, 0.0, 0.0);
+Colour Mirror::shade(const HitInfo &, const DirectionalLighting &) const {
+  return Colour();
 }
 
 double Mirror::reflectivity() const { return _reflectivity; }

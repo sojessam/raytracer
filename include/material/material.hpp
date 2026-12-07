@@ -1,5 +1,6 @@
 #pragma once
 
+#include "material/directional_lighting.hpp"
 #include "render/colour.hpp"
 
 namespace raytracer {
@@ -7,14 +8,14 @@ namespace raytracer {
 struct HitInfo;
 class Light;
 class Ray;
-class Vector;
 
 class Material {
 public:
   virtual ~Material() = default;
 
-  // Expects unit vectors: hit.normal and toLight must both have length 1.
-  virtual Colour shade(const HitInfo &hit, const Vector &toLight) const = 0;
+  // Expects unit vectors for the hit normal and the direction toward the sun.
+  virtual Colour shade(const HitInfo &hit,
+                       const DirectionalLighting &lighting) const = 0;
 
   // Overload for point lights
   virtual Colour shade(const HitInfo &hit, const Light &light) const {
