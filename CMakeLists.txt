@@ -74,6 +74,7 @@ add_library(raytracer_core
     src/render/light.cpp
     src/io/png_saver.cpp
     src/io/jpeg_saver.cpp
+    src/io/obj_loader.cpp
     src/material/flat_shader.cpp
     src/material/lambert_shader.cpp
     src/scene/scene.cpp
@@ -141,6 +142,7 @@ if(BUILD_TESTING)
         tests/render/test_light.cpp
         tests/io/test_png_saver.cpp
         tests/io/test_jpeg_saver.cpp
+        tests/io/test_obj_loader.cpp
         tests/material/test_flat_shader.cpp
         tests/material/test_lambert_shader.cpp
     )
