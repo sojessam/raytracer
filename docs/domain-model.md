@@ -6,11 +6,13 @@ This is the domain model as the code stands today. A `Sphere` has a `Material`. 
 classDiagram
     class Scene {
         -Vector _toLight
+        -double _ambient
         -vector~unique_ptr~Shape~~ _shapes
         +Scene(Vector toLight)
         +toLight() Vector
         +add(unique_ptr~Shape~ shape)
         +nearestHit(Ray ray) optional~Hit~
+        +occluded(Ray ray) bool
     }
 
     class Shape {
@@ -43,13 +45,13 @@ classDiagram
 
     class Material {
         <<interface>>
-        +shade(Hit hit, Vector toLight) Colour
+        +shade(Hit hit, DirectionalLighting lighting) Colour
         +reflectivity() double
     }
 
     class Mirror {
         -double _reflectivity
-        +shade(Hit hit, Vector toLight) Colour
+        +shade(Hit hit, DirectionalLighting lighting) Colour
         +reflectivity() double
     }
 
@@ -78,4 +80,5 @@ None of these classes are in the figure, but they all work with it:
 - `Ray` (origin, direction) is the input of `Shape::hit`.
 - `Hit` (`t`, point, normal, material) is its output. It carries the material of the shape that was hit, so the caller can shade without knowing which shape it was.
 - `Camera` defines the viewpoint and generates the primary ray through a pixel.
+- `RayTracer` also asks the scene whether the sun is visible from a hit and passes the answer and ambient fraction to the material. [ADR 0011](adr/0011-directional-shadows.md)
 - `RayTracer` renders an image by asking the camera for one primary ray per pixel. It finds the nearest hit with `Scene::nearestHit` and shades it using `Material::shade` and the scene's sun. For a reflective material, it traces the reflected ray and blends its colour with the local shade. The default limit is five bounces. [ADR 0009](adr/0009-mirrors-reflectivity.md)

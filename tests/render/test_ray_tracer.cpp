@@ -174,3 +174,56 @@ TEST_CASE("RayTracer follows reflected rays", "[ray_tracer]") {
     REQUIRE(colour.b() == 0.0);
   }
 }
+
+TEST_CASE("RayTracer shades only surfaces that can see the sun",
+          "[ray_tracer]") {
+  raytracer::RayTracer tracer;
+  auto white = std::make_shared<raytracer::LambertShader>(
+      raytracer::Colour(1.0, 1.0, 1.0));
+  auto mirror = std::make_shared<raytracer::Mirror>();
+  const raytracer::Ray primary(raytracer::Vector(), raytracer::Vector(0, 0, 1));
+
+  SECTION("the receiver does not shadow itself") {
+    raytracer::Scene scene(raytracer::Vector(0, 1, -1));
+    scene.add(std::make_unique<raytracer::Plane>(
+        raytracer::Vector(0, 0, 5), raytracer::Vector(0, 0, -1), white));
+
+    REQUIRE(tracer.trace(primary, scene).r() > 0.0);
+  }
+
+  SECTION("a mirror between the receiver and the sun casts a shadow") {
+    raytracer::Scene scene(raytracer::Vector(0, 1, -1));
+    scene.add(std::make_unique<raytracer::Plane>(
+        raytracer::Vector(0, 0, 5), raytracer::Vector(0, 0, -1), white));
+    scene.add(std::make_unique<raytracer::Sphere>(
+        raytracer::Vector(0, 2, 3), 0.5, mirror));
+
+    REQUIRE(tracer.trace(primary, scene).r() == 0.0);
+  }
+
+  SECTION("an occluded surface keeps its ambient light") {
+    raytracer::Scene scene(raytracer::Vector(0, 1, -1), 0.2);
+    scene.add(std::make_unique<raytracer::Plane>(
+        raytracer::Vector(0, 0, 5), raytracer::Vector(0, 0, -1), white));
+    scene.add(std::make_unique<raytracer::Sphere>(
+        raytracer::Vector(0, 2, 3), 0.5, white));
+
+    REQUIRE_THAT(tracer.trace(primary, scene).r(),
+                 Catch::Matchers::WithinAbs(0.2, 1e-9));
+  }
+
+  SECTION("a reflected ray sees the receiver in shadow") {
+    raytracer::Scene scene(raytracer::Vector(0, 1, 1));
+    scene.add(std::make_unique<raytracer::Sphere>(
+        raytracer::Vector(0, 0, 5), 1.0, mirror));
+    scene.add(std::make_unique<raytracer::Plane>(
+        raytracer::Vector(0, 0, -5), raytracer::Vector(0, 0, 1), white));
+
+    REQUIRE(tracer.trace(primary, scene).r() > 0.0);
+
+    scene.add(std::make_unique<raytracer::Sphere>(
+        raytracer::Vector(0, 2, -3), 0.5, white));
+
+    REQUIRE(tracer.trace(primary, scene).r() == 0.0);
+  }
+}

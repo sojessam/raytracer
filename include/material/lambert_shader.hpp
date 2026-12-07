@@ -18,7 +18,8 @@ public:
   const Colour &colour() const;
 
   // Material implementation
-  Colour shade(const HitInfo &hit, const Vector &toLight) const override;
+  Colour shade(const HitInfo &hit,
+               const DirectionalLighting &lighting) const override;
   Colour shade(const HitInfo &hit, const Light &light) const override;
   Colour shade() const override;
 
