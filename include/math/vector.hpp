@@ -24,6 +24,9 @@ public:
   Vector cross(const Vector &other) const;
   double length() const;
   Vector normalised() const;
+  // Expects a unit normal: the direction this vector takes after bouncing off
+  // a surface with that normal, like light off a mirror.
+  Vector reflected(const Vector &normal) const;
 
 private:
   // Encapsulated data members

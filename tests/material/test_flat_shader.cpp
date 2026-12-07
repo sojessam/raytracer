@@ -55,3 +55,9 @@ TEST_CASE("FlatShader can be used through Material base class reference",
   REQUIRE(shadedNoArg.g() == 0.0);
   REQUIRE(shadedNoArg.b() == 1.0);
 }
+
+TEST_CASE("FlatShader is not a mirror: its reflectivity is 0", "[material]") {
+  FlatShader shader(Colour(1.0, 0.0, 0.0));
+
+  REQUIRE(shader.reflectivity() == 0.0);
+}

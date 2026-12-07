@@ -71,10 +71,12 @@ add_library(raytracer_core
     src/render/colour.cpp
     src/render/image.cpp
     src/render/light.cpp
+    src/render/ray_tracer.cpp
     src/io/png_saver.cpp
     src/io/jpeg_saver.cpp
     src/material/flat_shader.cpp
     src/material/lambert_shader.cpp
+    src/material/mirror.cpp
     src/scene/scene.cpp
 )
 
@@ -137,10 +139,12 @@ if(BUILD_TESTING)
         tests/render/test_colour.cpp
         tests/render/test_image.cpp
         tests/render/test_light.cpp
+        tests/render/test_ray_tracer.cpp
         tests/io/test_png_saver.cpp
         tests/io/test_jpeg_saver.cpp
         tests/material/test_flat_shader.cpp
         tests/material/test_lambert_shader.cpp
+        tests/material/test_mirror.cpp
     )
 
     target_link_libraries(raytracer_tests

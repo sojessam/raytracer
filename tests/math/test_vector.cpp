@@ -147,3 +147,28 @@ TEST_CASE("Vector cross product", "[vector]") {
     REQUIRE(result.z() == 3.0);
   }
 }
+
+TEST_CASE("Vector reflected about a unit normal", "[vector]") {
+  raytracer::Vector up(0.0, 1.0, 0.0);
+
+  SECTION("(1, -1, 0) bounces off a floor as (1, 1, 0)") {
+    raytracer::Vector result = raytracer::Vector(1.0, -1.0, 0.0).reflected(up);
+    REQUIRE(result.x() == 1.0);
+    REQUIRE(result.y() == 1.0);
+    REQUIRE(result.z() == 0.0);
+  }
+
+  SECTION("(0, -1, 0) straight down comes straight back up") {
+    raytracer::Vector result = raytracer::Vector(0.0, -1.0, 0.0).reflected(up);
+    REQUIRE(result.x() == 0.0);
+    REQUIRE(result.y() == 1.0);
+    REQUIRE(result.z() == 0.0);
+  }
+
+  SECTION("(1, 0, 0) along the floor does not change") {
+    raytracer::Vector result = raytracer::Vector(1.0, 0.0, 0.0).reflected(up);
+    REQUIRE(result.x() == 1.0);
+    REQUIRE(result.y() == 0.0);
+    REQUIRE(result.z() == 0.0);
+  }
+}

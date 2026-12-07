@@ -47,6 +47,10 @@ Vector Vector::normalised() const {
   return *this * (1.0 / length());
 }
 
+Vector Vector::reflected(const Vector &normal) const {
+  return *this - normal * (2.0 * dot(normal));
+}
+
 Vector operator*(double scalar, const Vector &other) {
   return other * scalar;
 }

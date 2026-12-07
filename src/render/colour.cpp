@@ -20,6 +20,10 @@ Colour Colour::operator*(const Colour &other) const {
   return Colour(_r * other._r, _g * other._g, _b * other._b);
 }
 
+Colour Colour::operator+(const Colour &other) const {
+  return Colour(_r + other._r, _g + other._g, _b + other._b);
+}
+
 Colour operator*(double scalar, const Colour &colour) {
   return colour * scalar;
 }

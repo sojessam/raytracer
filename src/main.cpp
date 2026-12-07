@@ -4,11 +4,12 @@
 #include "greeter.hpp"
 #include "io/jpeg_saver.hpp"
 #include "material/lambert_shader.hpp"
-#include "math/ray.hpp"
+#include "material/mirror.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
 #include "render/colour.hpp"
 #include "render/image.hpp"
+#include "render/ray_tracer.hpp"
 #include "scene/scene.hpp"
 
 #include <iostream>
@@ -43,7 +44,13 @@ int main() {
   scene.add(std::make_unique<Triangle>(Vector(-4, -4, 4), Vector(-2, 3, 4),
                                        Vector(1, -4, 4), triangleMaterial));
 
-  Image image = camera.render(scene, imageWidth, imageHeight);
+  // Mirror sphere on the right, resting on the floor: it shows the yellow
+  // sphere, the floor and the triangle
+  auto mirrorMaterial = std::make_shared<Mirror>(0.9);
+  scene.add(std::make_unique<Sphere>(Vector(5, -3, 4), 2, mirrorMaterial));
+
+  RayTracer tracer;
+  Image image = tracer.render(camera, scene, imageWidth, imageHeight);
 
   JpegSaver saver;
   saver.save(image, "image.jpg");

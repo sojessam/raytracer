@@ -1,9 +1,4 @@
 #include "render/camera.hpp"
-#include "math/ray.hpp"
-#include "math/vector.hpp"
-#include "render/colour.hpp"
-#include "render/image.hpp"
-#include "scene/scene.hpp"
 
 namespace raytracer {
 
@@ -32,33 +27,6 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
   Vector direction = pixelPosition - _position;
 
   return Ray(_position, direction);
-}
-
-Colour Camera::trace(const Ray &ray, const Scene &scene) const {
-  auto hitInfo = scene.nearestHit(ray);
-  if (hitInfo.has_value() && hitInfo->material) {
-    return hitInfo->material->shade(*hitInfo, scene.toLight());
-  }
-  return Colour(0.0, 0.0, 0.0);
-}
-
-void Camera::render(const Scene &scene, Image &image) const {
-  const unsigned int width = image.width();
-  const unsigned int height = image.height();
-
-  for (unsigned int row = 0; row < height; ++row) {
-    for (unsigned int column = 0; column < width; ++column) {
-      Ray ray = rayThroughPixel(column, row, width, height);
-      image.setPixel(column, row, trace(ray, scene));
-    }
-  }
-}
-
-Image Camera::render(const Scene &scene, unsigned int width,
-                     unsigned int height) const {
-  Image image(width, height);
-  render(scene, image);
-  return image;
 }
 
 } // namespace raytracer
