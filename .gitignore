@@ -31,3 +31,6 @@ Thumbs.db
 *.png
 *.jpg
 
+
+# Models are OBJ files: keep them, unlike compiled *.obj objects
+!assets/models/*.obj

@@ -1,8 +1,10 @@
+#include "geometry/mesh.hpp"
 #include "geometry/plane.hpp"
 #include "geometry/sphere.hpp"
 #include "geometry/triangle.hpp"
 #include "greeter.hpp"
 #include "io/jpeg_saver.hpp"
+#include "io/obj_loader.hpp"
 #include "material/lambert_shader.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
@@ -42,6 +44,11 @@ int main() {
   auto triangleMaterial = std::make_shared<LambertShader>(Colour(1.0, 0.2, 0.2));
   scene.add(std::make_unique<Triangle>(Vector(-4, -4, 4), Vector(-2, 3, 4),
                                        Vector(1, -4, 4), triangleMaterial));
+
+  // Blue pyramid on the right, read from an OBJ file. Run from the project root.
+  auto pyramidMaterial = std::make_shared<LambertShader>(Colour(0.2, 0.4, 1.0));
+  scene.add(std::make_unique<Mesh>(
+      ObjLoader().load("assets/models/pyramid.obj", pyramidMaterial)));
 
   Image image = camera.render(scene, imageWidth, imageHeight);
 
