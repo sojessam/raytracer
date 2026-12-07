@@ -28,10 +28,11 @@ Proposed
 
 - `Shape`, `Scene`, `Hit`, `FlatShader` and `LambertShader` do not change.
 - A new material with specular reflection can override `reflectivity()` without changes to the ray tracer.
+- Scene files can use a coloured `LambertShader` with reflectivity for polished surfaces. [ADR 0012](0012-json-scene-files.md)
 - `RayTracer` can trace up to six rays per pixel with the default limit of five bounces.
 
 ## Left out for now
 
-- **Coloured or diffuse mirrors** (a `Mirror` with its own colour, or wrapping another material). Worth it when a set needs tinted glass or polished metal.
+- **Rough reflections** that spread light over multiple directions.
 - **Exposing the bounce limit through the demo application.** Worth it if scenes with many mirrors look wrong or render too slowly.
 - **Refraction (glass, water).** It needs a second new direction and the Fresnel equations.
