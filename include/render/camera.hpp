@@ -25,8 +25,8 @@ public:
   Ray rayThroughPixel(int column, int row, int imageWidth,
                       int imageHeight) const;
 
-  // Ray tracing
-  Colour trace(const Ray &ray, const Scene &scene) const;
+  // Ray tracing: follows the reflected ray on mirrors, up to `bounces` times
+  Colour trace(const Ray &ray, const Scene &scene, int bounces = 5) const;
 
   // Rendering
   void render(const Scene &scene, Image &image) const;

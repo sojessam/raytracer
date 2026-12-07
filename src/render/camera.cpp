@@ -34,12 +34,29 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
   return Ray(_position, direction);
 }
 
-Colour Camera::trace(const Ray &ray, const Scene &scene) const {
-  auto hitInfo = scene.nearestHit(ray);
-  if (hitInfo.has_value() && hitInfo->material) {
-    return hitInfo->material->shade(*hitInfo, scene.toLight());
+Colour Camera::trace(const Ray &ray, const Scene &scene, int bounces) const {
+  if (bounces < 0) {
+    return Colour(0.0, 0.0, 0.0);
   }
-  return Colour(0.0, 0.0, 0.0);
+
+  auto hitInfo = scene.nearestHit(ray);
+  if (!hitInfo.has_value() || !hitInfo->material) {
+    return Colour(0.0, 0.0, 0.0);
+  }
+
+  const Material &material = *hitInfo->material;
+  Colour colour = material.shade(*hitInfo, scene.toLight());
+  double reflectivity = material.reflectivity();
+  if (reflectivity <= 0.0) {
+    return colour;
+  }
+
+  // Start a tiny step away, so the reflected ray does not hit the mirror again
+  Vector direction = ray.direction().normalised().reflected(hitInfo->normal);
+  Ray reflected(hitInfo->point + direction * 1e-6, direction);
+  Colour seen = trace(reflected, scene, bounces - 1);
+
+  return colour * (1.0 - reflectivity) + seen * reflectivity;
 }
 
 void Camera::render(const Scene &scene, Image &image) const {
