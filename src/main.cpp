@@ -1,7 +1,6 @@
 #include "io/jpeg_saver.hpp"
 #include "io/png_saver.hpp"
 #include "io/scene_loader.hpp"
-#include "render/ray_tracer.hpp"
 
 #include <exception>
 #include <filesystem>
@@ -24,8 +23,8 @@ int main(int argc, char **argv) {
 
   try {
     const SceneFile file = SceneLoader().load(scenePath);
-    const RayTracer tracer(file.background, file.reflections);
-    const Image image = tracer.render(file.camera, file.scene, file.width, file.height);
+    const Image image =
+        file.tracer.render(file.camera, file.scene, file.width, file.height);
 
     if (extension == ".png") {
       PngSaver().save(image, output.string());

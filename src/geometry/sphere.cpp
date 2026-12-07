@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 #include <utility>
 
 namespace raytracer {
@@ -10,6 +11,9 @@ namespace raytracer {
 Sphere::Sphere(const Vector &center, double radius,
                std::shared_ptr<Material> material)
     : _center(center), _radius(radius), _material(std::move(material)) {
+  if (!std::isfinite(radius) || radius <= 0.0) {
+    throw std::invalid_argument("Sphere radius must be positive and finite");
+  }
   if (!_material) {
     _material = std::make_shared<FlatShader>(Colour(1.0, 0.0, 0.0));
   }

@@ -204,6 +204,7 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0010-mesh-and-obj-loader.md](docs/adr/0010-mesh-and-obj-loader.md) — Models as a Mesh of triangles, read from OBJ files
   - [0011-directional-shadows.md](docs/adr/0011-directional-shadows.md) — Directional shadows
   - [0012-json-scene-files.md](docs/adr/0012-json-scene-files.md) — JSON scene files
+  - [0013-mirror-wraps-a-surface.md](docs/adr/0013-mirror-wraps-a-surface.md) — Mirror carries reflectivity and wraps a surface material
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

@@ -3,6 +3,7 @@
 #include "geometry/sphere.hpp"
 #include "io/obj_loader.hpp"
 #include "material/lambert_shader.hpp"
+#include "material/mirror.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -40,33 +41,45 @@ double number(const Json &object, const std::string &path, const std::string &ke
   return value.get<double>();
 }
 
-double fraction(const Json &object, const std::string &path, const std::string &key) {
+// Builds a domain object, reporting the JSON field when it rejects a value.
+template <typename Make>
+auto build(const std::string &path, Make make) -> decltype(make()) {
+  try {
+    return make();
+  } catch (const std::invalid_argument &error) {
+    throw std::runtime_error(path + ": " + error.what());
+  }
+}
+
+int integer(const Json &object, const std::string &path, const std::string &key) {
+  const double value = number(object, path, key);
+  if (!field(object, path, key).is_number_integer() ||
+      value < std::numeric_limits<int>::min() ||
+      value > std::numeric_limits<int>::max()) {
+    throw std::runtime_error(memberPath(path, key) +
+                             " must be an integer within the supported range");
+  }
+  return static_cast<int>(value);
+}
+
+unsigned int dimension(const Json &object, const std::string &path,
+                       const std::string &key) {
+  const int value = integer(object, path, key);
+  if (value < 1) {
+    throw std::runtime_error(memberPath(path, key) + " must be at least 1");
+  }
+  return static_cast<unsigned int>(value);
+}
+
+// Colour components are checked here: Colour itself allows values above 1,
+// which appear while shading.
+double component(const Json &object, const std::string &path,
+                 const std::string &key) {
   const double value = number(object, path, key);
   if (value < 0.0 || value > 1.0) {
     throw std::runtime_error(memberPath(path, key) + " must be in [0, 1]");
   }
   return value;
-}
-
-double positive(const Json &object, const std::string &path, const std::string &key) {
-  const double value = number(object, path, key);
-  if (value <= 0.0) {
-    throw std::runtime_error(memberPath(path, key) + " must be positive");
-  }
-  return value;
-}
-
-int integer(const Json &object, const std::string &path, const std::string &key,
-            int minimum) {
-  const Json &fieldValue = field(object, path, key);
-  const double value = number(object, path, key);
-  if (!fieldValue.is_number_integer() || value < minimum ||
-      value > std::numeric_limits<int>::max()) {
-    throw std::runtime_error(memberPath(path, key) +
-                             " must be an integer of at least " +
-                             std::to_string(minimum) + " within the supported range");
-  }
-  return static_cast<int>(value);
 }
 
 std::string string(const Json &object, const std::string &path,
@@ -85,18 +98,11 @@ Vector vector(const Json &object, const std::string &path, const std::string &ke
                 number(value, child, "z"));
 }
 
-void requireDirection(const Vector &direction, const std::string &path) {
-  const double length = direction.length();
-  if (!std::isfinite(length) || length <= 0.0) {
-    throw std::runtime_error(path + " must have a finite, non-zero length");
-  }
-}
-
 Colour colour(const Json &object, const std::string &path, const std::string &key) {
   const Json &value = field(object, path, key);
   const std::string child = memberPath(path, key);
-  return Colour(fraction(value, child, "r"), fraction(value, child, "g"),
-                fraction(value, child, "b"));
+  return Colour(component(value, child, "r"), component(value, child, "g"),
+                component(value, child, "b"));
 }
 
 void addObject(Scene &scene, const Json &object, const std::string &path,
@@ -109,13 +115,20 @@ void addObject(Scene &scene, const Json &object, const std::string &path,
   const Vector position = vector(object, path, "position");
   const Json &material = field(object, path, "material");
   const std::string materialPath = path + ".material";
-  auto shader = std::make_shared<LambertShader>(
-      colour(material, materialPath, "colour"),
-      fraction(material, materialPath, "reflectivity"));
+  std::shared_ptr<Material> shader =
+      std::make_shared<LambertShader>(colour(material, materialPath, "colour"));
+  const double reflectivity = number(material, materialPath, "reflectivity");
+  if (reflectivity != 0.0) {
+    shader = build(materialPath, [&] {
+      return std::make_shared<Mirror>(reflectivity, shader);
+    });
+  }
 
   if (type == "sphere") {
-    scene.add(std::make_unique<Sphere>(
-        position, positive(object, path, "radius"), shader));
+    const double radius = number(object, path, "radius");
+    scene.add(build(path, [&] {
+      return std::make_unique<Sphere>(position, radius, shader);
+    }));
     return;
   }
 
@@ -132,8 +145,9 @@ void addObject(Scene &scene, const Json &object, const std::string &path,
   }
 
   const Vector normal = vector(object, path, "normal");
-  requireDirection(normal, path + ".normal");
-  scene.add(std::make_unique<Plane>(position, normal, shader));
+  scene.add(build(path, [&] {
+    return std::make_unique<Plane>(position, normal, shader);
+  }));
 }
 
 } // namespace
@@ -160,8 +174,8 @@ SceneFile SceneLoader::read(std::istream &input,
   }
 
   const Json &image = field(document, "", "image");
-  const auto width = static_cast<unsigned int>(integer(image, "image", "width", 1));
-  const auto height = static_cast<unsigned int>(integer(image, "image", "height", 1));
+  const unsigned int width = dimension(image, "image", "width");
+  const unsigned int height = dimension(image, "image", "height");
   if (width > std::numeric_limits<unsigned int>::max() / height) {
     throw std::runtime_error("image dimensions exceed the supported pixel count");
   }
@@ -169,15 +183,18 @@ SceneFile SceneLoader::read(std::istream &input,
   const Json &camera = field(document, "", "camera");
   const Vector eye = vector(camera, "camera", "eye");
   const Vector screenCentre = vector(camera, "camera", "screenCentre");
-  requireDirection(screenCentre - eye, "camera.screenCentre relative to eye");
-  const double screenWidth = positive(camera, "camera", "screenWidth");
+  const double screenWidth = number(camera, "camera", "screenWidth");
   const Vector sunlight = vector(field(document, "", "sun"), "sun", "direction");
-  requireDirection(sunlight, "sun.direction");
+  const double ambient = number(document, "", "ambient");
+  const int reflections = integer(document, "", "reflections");
+  const Colour background = colour(document, "", "background");
 
   SceneFile sceneFile{
-      Scene(sunlight * -1.0, fraction(document, "", "ambient")),
-      Camera(eye, screenCentre, screenWidth), width, height,
-      integer(document, "", "reflections", 0), colour(document, "", "background")};
+      build("sun.direction, ambient",
+            [&] { return Scene(sunlight * -1.0, ambient); }),
+      build("camera", [&] { return Camera(eye, screenCentre, screenWidth); }),
+      width, height,
+      build("reflections", [&] { return RayTracer(background, reflections); })};
 
   const Json &objects = field(document, "", "objects");
   if (!objects.is_array()) {

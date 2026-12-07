@@ -28,6 +28,11 @@ TEST_CASE("Scene normalises toLight", "[scene]") {
   REQUIRE_THAT(scene.toLight().z(), WithinAbs(-0.8, 1e-9));
 }
 
+TEST_CASE("Scene rejects a light direction without a finite, non-zero length",
+          "[scene]") {
+  REQUIRE_THROWS_AS(Scene(Vector(0.0, 0.0, 0.0)), std::invalid_argument);
+}
+
 TEST_CASE("Scene stores ambient light in the unit interval", "[scene]") {
   const Vector toLight(0, 1, 0);
   REQUIRE(Scene(toLight).ambient() == 0.0);

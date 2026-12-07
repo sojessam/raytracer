@@ -8,6 +8,10 @@ namespace raytracer {
 
 Scene::Scene(const Vector &toLight, double ambient)
     : _toLight(toLight.normalised()), _ambient(ambient) {
+  if (!std::isfinite(_toLight.length())) {
+    throw std::invalid_argument(
+        "Scene light direction must have a finite, non-zero length");
+  }
   if (!std::isfinite(ambient) || ambient < 0.0 || ambient > 1.0) {
     throw std::invalid_argument("Scene ambient must be in [0, 1]");
   }

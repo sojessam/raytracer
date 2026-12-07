@@ -42,8 +42,8 @@ TEST_CASE("SceneLoader reads the scene, camera and render settings", "[scene_loa
 
   REQUIRE(file.width == 64);
   REQUIRE(file.height == 32);
-  REQUIRE(file.reflections == 4);
-  REQUIRE(file.background.b() == 0.8);
+  REQUIRE(file.tracer.reflections() == 4);
+  REQUIRE(file.tracer.background().b() == 0.8);
   REQUIRE(file.scene.ambient() == 0.1);
   REQUIRE_THAT(file.scene.toLight().x(), WithinAbs(-1.0 / std::sqrt(5.0), 1e-9));
   REQUIRE(file.camera.direction().x() == 1.0);
@@ -58,6 +58,7 @@ TEST_CASE("SceneLoader reads the scene, camera and render settings", "[scene_loa
   REQUIRE(floor.has_value());
   REQUIRE(floor->point.y() == 0.0);
   REQUIRE(floor->material->shade().r() == 0.5);
+  REQUIRE(floor->material->reflectivity() == 0.0);
 }
 
 TEST_CASE("SceneLoader identifies unreadable or invalid scene input", "[scene_loader]") {
@@ -81,6 +82,27 @@ TEST_CASE("SceneLoader identifies unreadable or invalid scene input", "[scene_lo
     std::istringstream input(invalid);
     REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
                         ContainsSubstring("objects[0].type is unsupported: capsule"));
+  }
+  SECTION("values the domain rejects name their field") {
+    const auto rejects = [](const std::string &from, const std::string &to,
+                            const std::string &field) {
+      std::string invalid = sceneJson;
+      invalid.replace(invalid.find(from), from.size(), to);
+      std::istringstream input(invalid);
+      REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
+                          ContainsSubstring(field));
+    };
+    rejects(R"("reflectivity": 0.6)", R"("reflectivity": -0.5)",
+            "objects[0].material");
+    rejects(R"("radius": 1)", R"("radius": 0)", "objects[0]");
+    rejects(R"("normal": {"x": 0, "y": 1, "z": 0})",
+            R"("normal": {"x": 0, "y": 0, "z": 0})", "objects[1]");
+    rejects(R"("screenWidth": 2)", R"("screenWidth": 0)", "camera");
+    rejects(R"("reflections": 4)", R"("reflections": -1)", "reflections");
+    // Scene checks both values: the error names the two fields and the rule.
+    rejects(R"("ambient": 0.1)", R"("ambient": 2)", "Scene ambient");
+    rejects(R"("direction": {"x": 1, "y": -2, "z": 0})",
+            R"("direction": {"x": 0, "y": 0, "z": 0})", "light direction");
   }
   SECTION("missing OBJ file") {
     std::string invalid = sceneJson;

@@ -182,6 +182,8 @@ TEST_CASE("RayTracer uses the configured background and reflection limit",
   const Ray ray(Vector(), Vector(0, 0, 1));
   Scene scene(Vector(0, 0, -1));
 
+  REQUIRE(RayTracer(sky, 3).background().b() == 0.75);
+  REQUIRE(RayTracer(sky, 3).reflections() == 3);
   REQUIRE(RayTracer(sky, 0).trace(ray, scene).b() == 0.75);
   scene.add(std::make_unique<Plane>(Vector(0, 0, 5), Vector(0, 0, -1),
                                     std::make_shared<Mirror>()));

@@ -12,7 +12,7 @@ class Vector;
 class LambertShader : public Material {
 public:
   // Constructor
-  explicit LambertShader(const Colour &colour, double reflectivity = 0.0);
+  explicit LambertShader(const Colour &colour);
 
   // Accessors
   const Colour &colour() const;
@@ -22,11 +22,9 @@ public:
                const DirectionalLighting &lighting) const override;
   Colour shade(const HitInfo &hit, const Light &light) const override;
   Colour shade() const override;
-  double reflectivity() const override;
 
 private:
   Colour _colour;
-  double _reflectivity;
 };
 
 } // namespace raytracer

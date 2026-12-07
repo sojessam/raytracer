@@ -7,7 +7,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <limits>
 #include <memory>
+#include <stdexcept>
 
 using Catch::Matchers::WithinAbs;
 using raytracer::Colour;
@@ -147,4 +149,11 @@ TEST_CASE("Sphere implements Shape interface", "[sphere]") {
   auto hitInfo = shape.hit(ray);
   REQUIRE(hitInfo.has_value());
   REQUIRE_THAT(hitInfo->t, WithinAbs(4.0, 1e-9));
+}
+
+TEST_CASE("Sphere rejects a radius that is not positive and finite", "[sphere]") {
+  REQUIRE_THROWS_AS(Sphere(Vector(), 0.0), std::invalid_argument);
+  REQUIRE_THROWS_AS(Sphere(Vector(), -1.0), std::invalid_argument);
+  REQUIRE_THROWS_AS(Sphere(Vector(), std::numeric_limits<double>::infinity()),
+                    std::invalid_argument);
 }

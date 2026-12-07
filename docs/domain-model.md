@@ -58,6 +58,7 @@ classDiagram
 
     class Mirror {
         -double _reflectivity
+        -shared_ptr~Material~ _surface
         +shade(Hit hit, DirectionalLighting lighting) Colour
         +reflectivity() double
     }
@@ -72,6 +73,7 @@ classDiagram
     Plane "0..*" o-- "1" Material : has
     Triangle "0..*" o-- "1" Material : has
     Material <|.. Mirror
+    Mirror "0..*" o-- "0..1" Material : wraps
 ```
 
 ## Reading the figure
@@ -80,7 +82,7 @@ classDiagram
 - **Shape** is the abstraction the scene works with. It has one method, and the contract is: return the nearest hit in front of the ray's origin, with `t > 0` and a unit normal, or nothing.
 - **Sphere**, **Plane** and **Triangle** are the primitive shapes. `Plane` normalises its normal in its constructor. `Triangle` keeps one corner and two edges, and computes its normal once, as `(b - a) x (c - a)`, so the order of the corners decides which side it faces. Its `hit` uses the Möller-Trumbore algorithm.
 - **Mesh** owns its triangles and returns the nearest of their hits. `ObjLoader` builds it from an OBJ file. [ADR 0010](adr/0010-mesh-and-obj-loader.md)
-- **Material** is held through `std::shared_ptr`, so one material can be shared by several shapes. `FlatShader` returns a constant colour, `LambertShader` handles local diffuse shading and can carry reflectivity, and `Mirror` represents a black reflective surface.
+- **Material** is held through `std::shared_ptr`, so one material can be shared by several shapes. `FlatShader` returns a constant colour, `LambertShader` handles local diffuse shading, and `Mirror` is the only material with a reflectivity: it delegates its own shade to the surface material it wraps, and is black without one. [ADR 0013](adr/0013-mirror-wraps-a-surface.md)
 - "A shape *has* a material, it is not a kind of material" is an architecture decision: see [ADR 0006](adr/0006-shape-has-a-material.md).
 
 ## Around the model

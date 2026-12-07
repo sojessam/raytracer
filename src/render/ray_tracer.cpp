@@ -21,6 +21,10 @@ RayTracer::RayTracer(const Colour &background, int reflections)
   }
 }
 
+const Colour &RayTracer::background() const { return _background; }
+
+int RayTracer::reflections() const { return _reflections; }
+
 Colour RayTracer::trace(const Ray &ray, const Scene &scene) const {
   return trace(ray, scene, _reflections);
 }

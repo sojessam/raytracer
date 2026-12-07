@@ -1,7 +1,7 @@
 #pragma once
 
 #include "render/camera.hpp"
-#include "render/colour.hpp"
+#include "render/ray_tracer.hpp"
 #include "scene/scene.hpp"
 
 #include <filesystem>
@@ -14,10 +14,12 @@ struct SceneFile {
   Camera camera;
   unsigned int width;
   unsigned int height;
-  int reflections;
-  Colour background;
+  RayTracer tracer;
 };
 
+// Checks the JSON types and the fields the domain cannot: required fields,
+// integers and colour components in [0, 1]. The domain constructors check the
+// other values; their errors are reported with the JSON field (ADR 0012).
 class SceneLoader {
 public:
   SceneFile load(const std::filesystem::path &filepath) const;
