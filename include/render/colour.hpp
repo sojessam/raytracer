@@ -16,6 +16,7 @@ public:
   // Operators
   Colour operator*(double scalar) const;
   Colour operator*(const Colour &other) const;
+  Colour operator+(const Colour &other) const;
 
 private:
   double _r;

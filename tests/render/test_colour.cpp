@@ -45,3 +45,13 @@ TEST_CASE("Colour component-wise multiplication", "[colour]") {
   REQUIRE_THAT(result.g(), WithinAbs(1.0, 1e-9));
   REQUIRE_THAT(result.b(), WithinAbs(0.02, 1e-9));
 }
+
+TEST_CASE("Colour addition", "[colour]") {
+  Colour c1(0.25, 0.5, 0.0);
+  Colour c2(0.5, 0.25, 1.0);
+  Colour result = c1 + c2;
+
+  REQUIRE_THAT(result.r(), WithinAbs(0.75, 1e-9));
+  REQUIRE_THAT(result.g(), WithinAbs(0.75, 1e-9));
+  REQUIRE_THAT(result.b(), WithinAbs(1.0, 1e-9));
+}
