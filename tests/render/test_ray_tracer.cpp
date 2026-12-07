@@ -175,6 +175,21 @@ TEST_CASE("RayTracer follows reflected rays", "[ray_tracer]") {
   }
 }
 
+TEST_CASE("RayTracer uses the configured background and reflection limit",
+          "[ray_tracer]") {
+  using namespace raytracer;
+  const Colour sky(0.25, 0.5, 0.75);
+  const Ray ray(Vector(), Vector(0, 0, 1));
+  Scene scene(Vector(0, 0, -1));
+
+  REQUIRE(RayTracer(sky, 0).trace(ray, scene).b() == 0.75);
+  scene.add(std::make_unique<Plane>(Vector(0, 0, 5), Vector(0, 0, -1),
+                                    std::make_shared<Mirror>()));
+
+  REQUIRE(RayTracer(sky, 0).trace(ray, scene).b() == 0.0);
+  REQUIRE(RayTracer(sky, 1).trace(ray, scene).b() == 0.75);
+}
+
 TEST_CASE("RayTracer shades only surfaces that can see the sun",
           "[ray_tracer]") {
   raytracer::RayTracer tracer;
