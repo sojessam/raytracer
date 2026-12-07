@@ -67,6 +67,7 @@ add_library(raytracer_core
     src/geometry/sphere.cpp
     src/geometry/plane.cpp
     src/geometry/triangle.cpp
+    src/geometry/mesh.cpp
     src/render/camera.cpp
     src/render/colour.cpp
     src/render/image.cpp
@@ -74,6 +75,7 @@ add_library(raytracer_core
     src/render/ray_tracer.cpp
     src/io/png_saver.cpp
     src/io/jpeg_saver.cpp
+    src/io/obj_loader.cpp
     src/material/flat_shader.cpp
     src/material/lambert_shader.cpp
     src/material/mirror.cpp
@@ -134,6 +136,7 @@ if(BUILD_TESTING)
         tests/geometry/test_sphere.cpp
         tests/geometry/test_plane.cpp
         tests/geometry/test_triangle.cpp
+        tests/geometry/test_mesh.cpp
         tests/scene/test_scene.cpp
         tests/render/test_camera.cpp
         tests/render/test_colour.cpp
@@ -142,6 +145,7 @@ if(BUILD_TESTING)
         tests/render/test_ray_tracer.cpp
         tests/io/test_png_saver.cpp
         tests/io/test_jpeg_saver.cpp
+        tests/io/test_obj_loader.cpp
         tests/material/test_flat_shader.cpp
         tests/material/test_lambert_shader.cpp
         tests/material/test_mirror.cpp

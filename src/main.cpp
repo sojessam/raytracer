@@ -1,8 +1,10 @@
+#include "geometry/mesh.hpp"
 #include "geometry/plane.hpp"
 #include "geometry/sphere.hpp"
 #include "geometry/triangle.hpp"
 #include "greeter.hpp"
 #include "io/jpeg_saver.hpp"
+#include "io/obj_loader.hpp"
 #include "material/lambert_shader.hpp"
 #include "material/mirror.hpp"
 #include "math/vector.hpp"
@@ -48,6 +50,11 @@ int main() {
   // sphere, the floor and the triangle
   auto mirrorMaterial = std::make_shared<Mirror>(0.9);
   scene.add(std::make_unique<Sphere>(Vector(5, -3, 4), 2, mirrorMaterial));
+
+  // Blue pyramid on the right, read from an OBJ file. Run from the project root.
+  auto pyramidMaterial = std::make_shared<LambertShader>(Colour(0.2, 0.4, 1.0));
+  scene.add(std::make_unique<Mesh>(
+      ObjLoader().load("assets/models/pyramid.obj", pyramidMaterial)));
 
   RayTracer tracer;
   Image image = tracer.render(camera, scene, imageWidth, imageHeight);
