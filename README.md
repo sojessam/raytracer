@@ -23,8 +23,9 @@ make run SCENE=path/to/scene.json OUTPUT=image.png
 ```
 
 The default scene is `assets/scenes/demo.json`, with output in `image.jpg`.
-Scene files support spheres and planes. When Make uses Docker Compose, keep
-the scene and output under the project directory so the container can access them.
+Scene files support spheres, planes and OBJ meshes. Mesh paths are relative to
+the scene file and `position` places the model's origin. When Make uses Docker
+Compose, keep the scene, its models and the output under the project directory.
 
 ---
 

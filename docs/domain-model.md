@@ -45,6 +45,7 @@ classDiagram
 
     class Mesh {
         -vector~Triangle~ _triangles
+        -Vector _translation
         +size() size_t
         +hit(Ray ray) optional~Hit~
     }
@@ -89,7 +90,7 @@ None of these classes are in the figure, but they all work with it:
 - `Ray` (origin, direction) is the input of `Shape::hit`.
 - `Hit` (`t`, point, normal, material) is its output. It carries the material of the shape that was hit, so the caller can shade without knowing which shape it was.
 - `ObjLoader` reads the `v` and `f` lines of an OBJ file into a `Mesh`, with one material for all its triangles.
-- `SceneLoader` reads the camera, spheres, planes and rendering parameters from JSON. [ADR 0012](adr/0012-json-scene-files.md)
+- `SceneLoader` reads the camera, spheres, planes, placed OBJ meshes and rendering parameters from JSON. [ADR 0012](adr/0012-json-scene-files.md)
 - `Camera` defines the viewpoint and generates the primary ray through a pixel.
 - `RayTracer` also asks the scene whether the sun is visible from a hit and passes the answer and ambient fraction to the material. [ADR 0011](adr/0011-directional-shadows.md)
 - `RayTracer` renders an image by asking the camera for one primary ray per pixel. It finds the nearest hit with `Scene::nearestHit` and shades it using `Material::shade` and the scene's sun. For a reflective material, it traces the reflected ray and blends its colour with the local shade. The default limit is five bounces. [ADR 0009](adr/0009-mirrors-reflectivity.md)

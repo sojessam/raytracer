@@ -37,6 +37,6 @@ Proposed
 ## Left out for now
 
 - **An acceleration structure (bounding box, BVH).** Worth it when models with thousands of triangles make renders slow.
-- **Transforms (move, rotate, scale a model).** Today the OBJ coordinates are world coordinates. Worth it when one model is placed several times or in different scenes.
+- **Rotation and scale.** Scene files support translation using the mesh position. [ADR 0012](0012-json-scene-files.md)
 - **Smooth normals (`vn`), texture coordinates (`vt`), `.mtl` materials, negative indices.** Worth it when artists need them; switching to tinyobjloader then may be simpler than growing our own.
 - **A `ModelLoader` interface.** Worth it when a second file format arrives, like `ImageSaver` for images ([ADR 0007](0007-image-saver.md)).

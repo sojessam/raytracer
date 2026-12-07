@@ -59,3 +59,22 @@ TEST_CASE("Mesh with triangles at z = 2 and z = 0", "[mesh]") {
     REQUIRE_FALSE(hit.has_value());
   }
 }
+
+TEST_CASE("Mesh translates hit points and preserves ray parameters and normals",
+          "[mesh]") {
+  auto material = std::make_shared<FlatShader>(Colour(0, 1, 0));
+  Mesh mesh({triangleAt(0, material)});
+  mesh.translate(Vector(6, 2, 3));
+
+  const Ray ray(Vector(7, 3, -5), Vector(0, 0, 2));
+  const auto hit = mesh.hit(ray);
+  REQUIRE(hit.has_value());
+  REQUIRE(hit->t == 4.0);
+  REQUIRE(hit->point.x() == 7.0);
+  REQUIRE(hit->point.y() == 3.0);
+  REQUIRE(hit->point.z() == 3.0);
+  REQUIRE(hit->normal.z() == 1.0);
+  REQUIRE(hit->material == material);
+
+  REQUIRE_FALSE(mesh.hit(Ray(Vector(1, 1, -5), ray.direction())).has_value());
+}

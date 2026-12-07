@@ -13,9 +13,10 @@ The client supplies the camera, image size, objects and lighting in a JSON scene
 ## Decision
 
 - Use nlohmann/json v3.12.0, pinned by commit in CMake. Only the implementation of `SceneLoader` needs the JSON header.
-- `SceneLoader::read` validates the scene fields and builds spheres and planes. `load` opens the file and adds its path to diagnostics. The JSON colour and reflectivity both contribute to the surface response.
+- `SceneLoader::read` validates the scene fields and builds spheres, planes and meshes. `load` opens the file, establishes the directory for relative OBJ paths and adds the scene path to diagnostics. The JSON colour and reflectivity both contribute to the surface response.
+- A `mesh` object references an `obj` file read by the existing `ObjLoader`. Its `position` translates the model from its local coordinates without affecting its normals.
 - Configure the camera from `eye`, `screenCentre` and `screenWidth`. Convert `sun.direction`, the direction light travels, to the direction toward the sun. Pass the configured ambient fraction, background and reflection limit to the renderer.
-- While the class RFC is a draft, the loader requires the fields for the supported primitive types. Object names are optional labels. Additional fields are ignored. Invalid required values report the corresponding field.
+- While the class RFC is a draft, the loader requires the fields for the supported object types. Object names are optional labels. Additional fields are ignored. Invalid required values report the corresponding field.
 
 ## Status
 
@@ -25,5 +26,4 @@ Proposed
 
 - The rendering and geometry classes consume C++ domain objects independently of the file format.
 - `make run SCENE=path/to/scene.json OUTPUT=image.png` renders a scene locally using the existing PNG saver. The demo defaults to JPEG.
-- Scenes that contain models require a separate integration with the models feature.
 - The [scene format](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/01-scene-format.md) and [rendering rules](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/02-rendering-rules.md) can refine validation and rendering conventions.

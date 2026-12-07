@@ -6,6 +6,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include <cmath>
+#include <filesystem>
 #include <sstream>
 #include <string>
 
@@ -74,11 +75,39 @@ TEST_CASE("SceneLoader identifies unreadable or invalid scene input", "[scene_lo
     REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
                         ContainsSubstring("image.width"));
   }
-  SECTION("models require the separate models feature") {
+  SECTION("unknown shape") {
     std::string invalid = sceneJson;
-    invalid.replace(invalid.find("sphere"), 6, "mesh");
+    invalid.replace(invalid.find("sphere"), 6, "capsule");
     std::istringstream input(invalid);
     REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
-                        ContainsSubstring("objects[0].type is unsupported: mesh"));
+                        ContainsSubstring("objects[0].type is unsupported: capsule"));
   }
+  SECTION("missing OBJ file") {
+    std::string invalid = sceneJson;
+    invalid.replace(invalid.find("\"sphere\""), 8,
+                    R"("mesh", "obj": "missing-scene-model.obj")");
+    std::istringstream input(invalid);
+    REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
+                        ContainsSubstring("objects[0].obj: Cannot open OBJ file"));
+  }
+}
+
+TEST_CASE("SceneLoader loads OBJ paths relative to the scene and places meshes",
+          "[scene_loader]") {
+  using Catch::Matchers::WithinAbs;
+  using raytracer::Ray;
+  using raytracer::Vector;
+  const auto fixture = std::filesystem::path(__FILE__).parent_path() /
+                       "fixtures/placed_mesh.json";
+  const auto file = raytracer::SceneLoader().load(fixture);
+
+  const Ray placed(Vector(3.7, 0, 0), Vector(0, 0, 1));
+  const auto hit = file.scene.nearestHit(placed);
+  REQUIRE(hit.has_value());
+  REQUIRE_THAT(hit->point.z(), WithinAbs(5.6, 1e-9));
+  REQUIRE(hit->material->reflectivity() == 0.6);
+  REQUIRE(hit->material->shade().r() == 0.8);
+
+  const Ray original(Vector(1.7, 0, 0), Vector(0, 0, 1));
+  REQUIRE_FALSE(file.scene.nearestHit(original).has_value());
 }

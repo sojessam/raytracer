@@ -1,0 +1,20 @@
+{
+  "image": {"width": 64, "height": 32},
+  "camera": {
+    "eye": {"x": 0, "y": 0, "z": -1},
+    "screenCentre": {"x": 0, "y": 0, "z": 0},
+    "screenWidth": 2
+  },
+  "reflections": 4,
+  "ambient": 0.1,
+  "background": {"r": 0.4, "g": 0.6, "b": 0.8},
+  "sun": {"direction": {"x": 1, "y": -2, "z": 0}},
+  "objects": [
+    {
+      "type": "mesh",
+      "obj": "../../../assets/models/pyramid.obj",
+      "position": {"x": 2, "y": 0, "z": 4},
+      "material": {"colour": {"r": 0.8, "g": 0.4, "b": 0.2}, "reflectivity": 0.6}
+    }
+  ]
+}

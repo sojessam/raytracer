@@ -1,6 +1,7 @@
 #include "io/scene_loader.hpp"
 #include "geometry/plane.hpp"
 #include "geometry/sphere.hpp"
+#include "io/obj_loader.hpp"
 #include "material/lambert_shader.hpp"
 
 #include <nlohmann/json.hpp>
@@ -12,6 +13,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace raytracer {
 namespace {
@@ -97,9 +99,10 @@ Colour colour(const Json &object, const std::string &path, const std::string &ke
                 fraction(value, child, "b"));
 }
 
-void addObject(Scene &scene, const Json &object, const std::string &path) {
+void addObject(Scene &scene, const Json &object, const std::string &path,
+               const std::filesystem::path &sceneDirectory) {
   const std::string type = string(object, path, "type");
-  if (type != "sphere" && type != "plane") {
+  if (type != "sphere" && type != "plane" && type != "mesh") {
     throw std::runtime_error(path + ".type is unsupported: " + type);
   }
 
@@ -116,6 +119,18 @@ void addObject(Scene &scene, const Json &object, const std::string &path) {
     return;
   }
 
+  if (type == "mesh") {
+    const auto objPath = sceneDirectory / string(object, path, "obj");
+    try {
+      auto mesh = std::make_unique<Mesh>(ObjLoader().load(objPath.string(), shader));
+      mesh->translate(position);
+      scene.add(std::move(mesh));
+    } catch (const std::runtime_error &error) {
+      throw std::runtime_error(path + ".obj: " + error.what());
+    }
+    return;
+  }
+
   const Vector normal = vector(object, path, "normal");
   requireDirection(normal, path + ".normal");
   scene.add(std::make_unique<Plane>(position, normal, shader));
@@ -129,13 +144,14 @@ SceneFile SceneLoader::load(const std::filesystem::path &filepath) const {
     throw std::runtime_error("Cannot open scene file: " + filepath.string());
   }
   try {
-    return read(input);
+    return read(input, filepath.parent_path());
   } catch (const std::runtime_error &error) {
     throw std::runtime_error(filepath.string() + ": " + error.what());
   }
 }
 
-SceneFile SceneLoader::read(std::istream &input) const {
+SceneFile SceneLoader::read(std::istream &input,
+                            const std::filesystem::path &sceneDirectory) const {
   Json document;
   try {
     document = Json::parse(input);
@@ -169,7 +185,7 @@ SceneFile SceneLoader::read(std::istream &input) const {
   }
   for (std::size_t index = 0; index < objects.size(); ++index) {
     addObject(sceneFile.scene, objects[index],
-              "objects[" + std::to_string(index) + "]");
+              "objects[" + std::to_string(index) + "]", sceneDirectory);
   }
   return sceneFile;
 }

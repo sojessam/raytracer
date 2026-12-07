@@ -21,7 +21,8 @@ struct SceneFile {
 class SceneLoader {
 public:
   SceneFile load(const std::filesystem::path &filepath) const;
-  SceneFile read(std::istream &input) const;
+  SceneFile read(std::istream &input,
+                 const std::filesystem::path &sceneDirectory = {}) const;
 };
 
 } // namespace raytracer
