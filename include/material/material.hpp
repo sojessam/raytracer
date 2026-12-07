@@ -29,6 +29,10 @@ public:
     return shade();
   }
   virtual Colour shade() const { return Colour(0.0, 0.0, 0.0); }
+
+  // How much of what the surface reflects is added to its colour: from 0 (not
+  // a mirror) to 1 (a perfect mirror). See ADR 0009.
+  virtual double reflectivity() const { return 0.0; }
 };
 
 } // namespace raytracer
