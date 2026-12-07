@@ -37,6 +37,13 @@
       "obj": "../models/pyramid.obj",
       "position": {"x": -1.7, "y": -2.5, "z": 3},
       "material": {"colour": {"r": 0.2, "g": 0.4, "b": 1}, "reflectivity": 0}
+    },
+    {
+      "type": "mesh",
+      "name": "red triangle",
+      "obj": "../models/red-triangle.obj",
+      "position": {"x": -8.5, "y": -4, "z": 9.5},
+      "material": {"colour": {"r": 1, "g": 0.2, "b": 0.2}, "reflectivity": 0}
     }
   ]
 }

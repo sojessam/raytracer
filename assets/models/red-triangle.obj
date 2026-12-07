@@ -1,0 +1,6 @@
+# Red triangle from the original demo, relative to its lower-left vertex.
+v 0 0 0
+v 2 7 0
+v 5 0 0
+
+f 1 2 3
