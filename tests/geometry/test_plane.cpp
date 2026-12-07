@@ -7,7 +7,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <limits>
 #include <memory>
+#include <stdexcept>
 
 using Catch::Matchers::WithinAbs;
 using raytracer::Colour;
@@ -82,4 +84,14 @@ TEST_CASE("Plane intersection with the client's numbers and a green material",
 
     REQUIRE_FALSE(hitInfo.has_value());
   }
+}
+
+TEST_CASE("Plane rejects a normal without a finite, non-zero length", "[plane]") {
+  const auto material = std::make_shared<FlatShader>(Colour(0.0, 1.0, 0.0));
+  const double infinity = std::numeric_limits<double>::infinity();
+
+  REQUIRE_THROWS_AS(Plane(Vector(), Vector(0.0, 0.0, 0.0), material),
+                    std::invalid_argument);
+  REQUIRE_THROWS_AS(Plane(Vector(), Vector(infinity, 0.0, 0.0), material),
+                    std::invalid_argument);
 }

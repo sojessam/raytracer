@@ -4,6 +4,8 @@
 #include "render/camera.hpp"
 #include "scene/scene.hpp"
 
+#include <stdexcept>
+
 namespace raytracer {
 
 namespace {
@@ -12,13 +14,31 @@ constexpr double surfaceOffset = 1e-6;
 
 } // namespace
 
+RayTracer::RayTracer(const Colour &background, int reflections)
+    : _background(background), _reflections(reflections) {
+  if (reflections < 0) {
+    throw std::invalid_argument("RayTracer reflections must be non-negative");
+  }
+}
+
+const Colour &RayTracer::background() const { return _background; }
+
+int RayTracer::reflections() const { return _reflections; }
+
+Colour RayTracer::trace(const Ray &ray, const Scene &scene) const {
+  return trace(ray, scene, _reflections);
+}
+
 Colour RayTracer::trace(const Ray &ray, const Scene &scene, int bounces) const {
   if (bounces < 0) {
     return Colour();
   }
 
   auto hit = scene.nearestHit(ray);
-  if (!hit || !hit->material) {
+  if (!hit) {
+    return _background;
+  }
+  if (!hit->material) {
     return Colour();
   }
 

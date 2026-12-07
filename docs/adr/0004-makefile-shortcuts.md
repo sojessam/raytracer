@@ -10,7 +10,7 @@ We want short, memorable commands like `make build` and `make test` that work wh
 
 We provide a root **`Makefile`** with everyday shortcuts: `make build`, `make start`, `make test`, `make clean`, and `make container`.
 
-The Makefile detects if `cmake` is installed on the host. If not, it runs the commands inside the Dev Container via `docker compose`.
+The Makefile detects if both `cmake` and `ninja` are installed on the host. If either is missing, it runs the commands inside the Dev Container via `docker compose`. Checking `cmake` alone is not enough: the build uses the Ninja generator, so a host with `cmake` but no `ninja` cannot build.
 
 ## Status
 
@@ -21,6 +21,7 @@ Proposed
 - Common workflows take one short command (`make test`, `make build`).
 - Developers without CMake on their host can still build and test without remembering Docker syntax.
 - The Makefile is a wrapper and must be updated if build paths or flags change.
+- `build/` is shared between the host and the container. A `build/` configured in one place fails in the other (CMake rejects a cache made under a different path), so a developer who switches must run `make clean` first.
 - Windows hosts outside WSL may lack a native `make` command.
 
 ## Left out for now

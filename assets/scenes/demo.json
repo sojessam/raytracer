@@ -1,0 +1,49 @@
+{
+  "image": {"width": 512, "height": 512},
+  "camera": {
+    "eye": {"x": 0, "y": 0, "z": -1},
+    "screenCentre": {"x": 0, "y": 0, "z": 0},
+    "screenWidth": 2
+  },
+  "reflections": 5,
+  "ambient": 0.1,
+  "background": {"r": 0.45, "g": 0.62, "b": 0.85},
+  "sun": {"direction": {"x": 1, "y": -1, "z": 1}},
+  "objects": [
+    {
+      "type": "sphere",
+      "name": "yellow sphere",
+      "position": {"x": -2, "y": -2, "z": 7},
+      "radius": 2,
+      "material": {"colour": {"r": 1, "g": 1, "b": 0}, "reflectivity": 0}
+    },
+    {
+      "type": "sphere",
+      "name": "mirror",
+      "position": {"x": 2.5, "y": -2, "z": 7},
+      "radius": 2,
+      "material": {"colour": {"r": 0.35, "g": 0.44, "b": 0.52}, "reflectivity": 0.9}
+    },
+    {
+      "type": "plane",
+      "name": "floor",
+      "position": {"x": 0, "y": -4, "z": 0},
+      "normal": {"x": 0, "y": 1, "z": 0},
+      "material": {"colour": {"r": 0.8, "g": 0.8, "b": 0.8}, "reflectivity": 0.15}
+    },
+    {
+      "type": "mesh",
+      "name": "blue pyramid",
+      "obj": "../models/pyramid.obj",
+      "position": {"x": -1.7, "y": -2.5, "z": 3},
+      "material": {"colour": {"r": 0.2, "g": 0.4, "b": 1}, "reflectivity": 0}
+    },
+    {
+      "type": "mesh",
+      "name": "red triangle",
+      "obj": "../models/red-triangle.obj",
+      "position": {"x": -8.5, "y": -4, "z": 9.5},
+      "material": {"colour": {"r": 1, "g": 0.2, "b": 0.2}, "reflectivity": 0}
+    }
+  ]
+}

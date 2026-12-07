@@ -4,6 +4,7 @@
 #include "geometry/shape.hpp"
 #include "geometry/triangle.hpp"
 #include "math/ray.hpp"
+#include "math/vector.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -21,11 +22,14 @@ public:
   // Accessors
   std::size_t size() const;
 
+  void translate(const Vector &offset);
+
   // Ray intersection: the nearest hit among the triangles
   std::optional<Hit> hit(const Ray &ray) const override;
 
 private:
   std::vector<Triangle> _triangles;
+  Vector _translation;
 };
 
 } // namespace raytracer

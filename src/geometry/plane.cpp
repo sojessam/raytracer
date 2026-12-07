@@ -1,6 +1,7 @@
 #include "geometry/plane.hpp"
 
 #include <cmath>
+#include <stdexcept>
 #include <utility>
 
 namespace raytracer {
@@ -8,7 +9,11 @@ namespace raytracer {
 Plane::Plane(const Vector &point, const Vector &normal,
              std::shared_ptr<Material> material)
     : _point(point), _normal(normal.normalised()),
-      _material(std::move(material)) {}
+      _material(std::move(material)) {
+  if (!std::isfinite(_normal.length())) {
+    throw std::invalid_argument("Plane normal must have a finite, non-zero length");
+  }
+}
 
 const Vector &Plane::point() const { return _point; }
 
