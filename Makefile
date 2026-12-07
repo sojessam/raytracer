@@ -10,12 +10,14 @@ else
 endif
 
 CMAKE_FLAGS := -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+SCENE ?= assets/scenes/demo.json
+OUTPUT ?= image.jpg
 
 build:
 	$(RUN) sh -c "cmake $(CMAKE_FLAGS) && cmake --build build"
 
 start: build
-	$(RUN) ./build/raytracer
+	$(RUN) ./build/raytracer "$(SCENE)" "$(OUTPUT)"
 
 run: start
 

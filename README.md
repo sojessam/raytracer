@@ -10,11 +10,21 @@ Just like `npm run` scripts, you can use the root [`Makefile`](Makefile) from yo
 
 ```bash
 make build      # Configure CMake and compile all targets
-make start      # Build (if needed) and run the Hello World demo (alias: make run)
+make start      # Build and render assets/scenes/demo.json (alias: make run)
 make test       # Build (if needed) and run the Catch2 unit test suite via CTest
 make clean      # Remove the build/ directory
 make container  # Open an interactive bash shell inside the Dev Container
 ```
+
+To render a different scene and save a PNG:
+
+```bash
+make run SCENE=path/to/scene.json OUTPUT=image.png
+```
+
+The default scene is `assets/scenes/demo.json`, with output in `image.jpg`.
+Scene files support spheres and planes. When Make uses Docker Compose, keep
+the scene and output under the project directory so the container can access them.
 
 ---
 
@@ -191,6 +201,8 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0008-jpeg-saver-stb.md](docs/adr/0008-jpeg-saver-stb.md) — JPEG output via JpegSaver and stb_image_write
   - [0009-mirrors-reflectivity.md](docs/adr/0009-mirrors-reflectivity.md) — Mirrors with material reflectivity and a dedicated ray tracer
   - [0010-mesh-and-obj-loader.md](docs/adr/0010-mesh-and-obj-loader.md) — Models as a Mesh of triangles, read from OBJ files
+  - [0011-directional-shadows.md](docs/adr/0011-directional-shadows.md) — Directional shadows
+  - [0012-json-scene-files.md](docs/adr/0012-json-scene-files.md) — JSON scene files
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

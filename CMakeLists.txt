@@ -55,6 +55,14 @@ FetchContent_MakeAvailable(stb)
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
 
+# JSON for scene files (v3.12.0, see ADR 0012).
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG 65ee68451d8eb2b5f3a30b410476ab83deb3289b
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
 # ------------------------------------------------------------------------------
 # Core Library Target (raytracer_core)
 # ------------------------------------------------------------------------------
@@ -76,6 +84,7 @@ add_library(raytracer_core
     src/io/png_saver.cpp
     src/io/jpeg_saver.cpp
     src/io/obj_loader.cpp
+    src/io/scene_loader.cpp
     src/material/flat_shader.cpp
     src/material/lambert_shader.cpp
     src/material/mirror.cpp
@@ -91,6 +100,7 @@ target_link_libraries(raytracer_core
     PRIVATE
         lodepng
         stb
+        nlohmann_json::nlohmann_json
         project_warnings
 )
 
@@ -146,6 +156,7 @@ if(BUILD_TESTING)
         tests/io/test_png_saver.cpp
         tests/io/test_jpeg_saver.cpp
         tests/io/test_obj_loader.cpp
+        tests/io/test_scene_loader.cpp
         tests/material/test_flat_shader.cpp
         tests/material/test_lambert_shader.cpp
         tests/material/test_mirror.cpp
