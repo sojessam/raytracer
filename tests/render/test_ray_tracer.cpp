@@ -14,16 +14,31 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <memory>
 
+namespace {
+
+// A mirror plane at z = 5 facing the origin, and a green sphere at z = -5
+// behind the origin, which the mirror shows to a ray going along +Z.
+void addMirrorFacingGreenSphere(raytracer::Scene &scene, double reflectivity) {
+  scene.add(std::make_unique<raytracer::Plane>(
+      raytracer::Vector(0.0, 0.0, 5.0), raytracer::Vector(0.0, 0.0, -1.0),
+      std::make_shared<raytracer::Mirror>(reflectivity)));
+  scene.add(std::make_unique<raytracer::Sphere>(
+      raytracer::Vector(0.0, 0.0, -5.0), 1.0,
+      std::make_shared<raytracer::FlatShader>(
+          raytracer::Colour(0.0, 1.0, 0.0))));
+}
+
+} // namespace
+
 TEST_CASE("RayTracer shades a hit and returns black on a miss", "[ray_tracer]") {
   raytracer::RayTracer tracer;
   auto material =
       std::make_shared<raytracer::FlatShader>(raytracer::Colour(0.0, 1.0, 0.0));
+  raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
+  scene.add(std::make_unique<raytracer::Sphere>(
+      raytracer::Vector(0.0, 0.0, 5.0), 2.0, material));
 
   SECTION("ray hitting the sphere returns the sphere's colour") {
-    raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
-    scene.add(std::make_unique<raytracer::Sphere>(
-        raytracer::Vector(0.0, 0.0, 5.0), 2.0, material));
-
     raytracer::Ray hittingRay(raytracer::Vector(0.0, 0.0, 0.0),
                               raytracer::Vector(0.0, 0.0, 1.0));
     raytracer::Colour result = tracer.trace(hittingRay, scene);
@@ -34,10 +49,6 @@ TEST_CASE("RayTracer shades a hit and returns black on a miss", "[ray_tracer]") 
   }
 
   SECTION("ray missing the sphere returns black") {
-    raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
-    scene.add(std::make_unique<raytracer::Sphere>(
-        raytracer::Vector(0.0, 0.0, 5.0), 2.0, material));
-
     raytracer::Ray missingRay(raytracer::Vector(0.0, 0.0, 0.0),
                               raytracer::Vector(1.0, 0.0, 0.0));
     raytracer::Colour result = tracer.trace(missingRay, scene);
@@ -121,16 +132,10 @@ TEST_CASE("RayTracer follows reflected rays", "[ray_tracer]") {
   raytracer::RayTracer tracer;
   raytracer::Ray ray(raytracer::Vector(0.0, 0.0, 0.0),
                      raytracer::Vector(0.0, 0.0, 1.0));
-  auto green =
-      std::make_shared<raytracer::FlatShader>(raytracer::Colour(0.0, 1.0, 0.0));
+  raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
 
   SECTION("a perfect mirror shows the green sphere behind the ray's origin") {
-    raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
-    scene.add(std::make_unique<raytracer::Plane>(
-        raytracer::Vector(0.0, 0.0, 5.0), raytracer::Vector(0.0, 0.0, -1.0),
-        std::make_shared<raytracer::Mirror>(1.0)));
-    scene.add(std::make_unique<raytracer::Sphere>(
-        raytracer::Vector(0.0, 0.0, -5.0), 1.0, green));
+    addMirrorFacingGreenSphere(scene, 1.0);
 
     raytracer::Colour colour = tracer.trace(ray, scene);
 
@@ -146,12 +151,7 @@ TEST_CASE("RayTracer follows reflected rays", "[ray_tracer]") {
   }
 
   SECTION("a half mirror shows half of what it sees") {
-    raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
-    scene.add(std::make_unique<raytracer::Plane>(
-        raytracer::Vector(0.0, 0.0, 5.0), raytracer::Vector(0.0, 0.0, -1.0),
-        std::make_shared<raytracer::Mirror>(0.5)));
-    scene.add(std::make_unique<raytracer::Sphere>(
-        raytracer::Vector(0.0, 0.0, -5.0), 1.0, green));
+    addMirrorFacingGreenSphere(scene, 0.5);
 
     raytracer::Colour colour = tracer.trace(ray, scene);
 
@@ -159,7 +159,6 @@ TEST_CASE("RayTracer follows reflected rays", "[ray_tracer]") {
   }
 
   SECTION("two facing mirrors stop bouncing and return black") {
-    raytracer::Scene scene(raytracer::Vector(0.0, 0.0, -1.0));
     auto mirror = std::make_shared<raytracer::Mirror>(1.0);
     scene.add(std::make_unique<raytracer::Plane>(
         raytracer::Vector(0.0, 0.0, 5.0), raytracer::Vector(0.0, 0.0, -1.0),
