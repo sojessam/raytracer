@@ -1,0 +1,28 @@
+# 12. Read scene files with nlohmann/json
+
+## Context
+
+The client supplies the camera, image size, objects and lighting in a JSON scene file. The same file should configure local rendering and be available as input to the future controller. CMake manages the project's third-party dependencies.
+
+| Library | Integration | Trade-off |
+|---|---|---|
+| [nlohmann/json](https://json.nlohmann.me/integration/cmake/) | Header-only with a CMake target | Its value API keeps field extraction and validation readable. |
+| [RapidJSON](https://rapidjson.org/) | Header-only with DOM and SAX APIs | Its lower-level API is useful for parsing throughput. Loading a scene once per render gives little reason to optimise that path. |
+| [Boost.JSON](https://www.boost.org/library/latest/json/) | Boost library with a CMake target | Adds the Boost dependency for a small input boundary. |
+
+## Decision
+
+- Use nlohmann/json v3.12.0, pinned by commit in CMake. Only the implementation of `SceneLoader` needs the JSON header.
+- `SceneLoader::read` validates the client fields and builds typed project objects. `load` opens the file and uses its parent directory to resolve relative OBJ paths. Mesh positions translate OBJ vertices. The JSON colour and reflectivity both contribute to the surface response.
+- Configure the camera from `eye`, `screenCentre` and `screenWidth`. Convert `sun.direction`, the direction light travels, to the direction toward the sun. Pass the configured ambient fraction, background and reflection limit to the renderer.
+- While the class RFC is a draft, the fields used by the client example are required apart from object names, which are labels. Additional fields are ignored. Invalid required values report the corresponding field.
+
+## Status
+
+Proposed
+
+## Consequences
+
+- The rendering and geometry classes consume C++ domain objects independently of the file format.
+- `make run SCENE=path/to/set.json OUTPUT=image.png` renders the client format locally using the existing PNG saver. The demo defaults to JPEG.
+- The [scene format](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/01-scene-format.md) and [rendering rules](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/02-rendering-rules.md) can refine validation and rendering conventions.
