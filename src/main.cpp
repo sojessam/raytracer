@@ -4,6 +4,7 @@
 #include "greeter.hpp"
 #include "io/jpeg_saver.hpp"
 #include "material/lambert_shader.hpp"
+#include "material/mirror.hpp"
 #include "math/ray.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
@@ -42,6 +43,11 @@ int main() {
   auto triangleMaterial = std::make_shared<LambertShader>(Colour(1.0, 0.2, 0.2));
   scene.add(std::make_unique<Triangle>(Vector(-4, -4, 4), Vector(-2, 3, 4),
                                        Vector(1, -4, 4), triangleMaterial));
+
+  // Mirror sphere on the right, resting on the floor: it shows the yellow
+  // sphere, the floor and the triangle
+  auto mirrorMaterial = std::make_shared<Mirror>(0.9);
+  scene.add(std::make_unique<Sphere>(Vector(5, -3, 4), 2, mirrorMaterial));
 
   Image image = camera.render(scene, imageWidth, imageHeight);
 
