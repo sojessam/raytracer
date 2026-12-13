@@ -28,6 +28,16 @@ Scene files follow the class [scene format](https://github.com/glassworks/raytra
 the scene file, in its folder or below it, and `position` places the model's origin. When Make uses Docker
 Compose, keep the scene, its models and the output under the project directory.
 
+A controller and its workers talk over TCP, as the class
+[connection RFC](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/03-connection.md) says:
+
+```bash
+./build/raytracer controller 4242
+./build/raytracer worker 127.0.0.1 4242 GROUP LOGIN
+```
+
+A worker started before its controller, or that loses it, connects again every second.
+
 ---
 
 ## Repository Structure
@@ -208,6 +218,7 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0013-mirror-wraps-a-surface.md](docs/adr/0013-mirror-wraps-a-surface.md) — Mirror carries reflectivity and wraps a surface material
   - [0014-scene-format-rfc-01.md](docs/adr/0014-scene-format-rfc-01.md) — Follow the class RFC 01 scene format
   - [0015-rendering-rules-rfc-02.md](docs/adr/0015-rendering-rules-rfc-02.md) — Follow the class RFC 02 rendering rules
+  - [0016-connection-rfc-03.md](docs/adr/0016-connection-rfc-03.md) — Connect workers to the controller as RFC 03 says
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).
