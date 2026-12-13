@@ -10,7 +10,7 @@ Just like `npm run` scripts, you can use the root [`Makefile`](Makefile) from yo
 
 ```bash
 make build      # Configure CMake and compile all targets
-make start      # Build and render assets/scenes/demo.json (alias: make run)
+make start      # Build and render assets/demo.json (alias: make run)
 make test       # Build (if needed) and run the Catch2 unit test suite via CTest
 make clean      # Remove the build/ directory
 make container  # Open an interactive bash shell inside the Dev Container
@@ -22,9 +22,10 @@ To render a different scene and save a PNG:
 make run SCENE=path/to/scene.json OUTPUT=image.png
 ```
 
-The default scene is `assets/scenes/demo.json`, with output in `image.jpg`.
-Scene files support spheres, planes and OBJ meshes. Mesh paths are relative to
-the scene file and `position` places the model's origin. When Make uses Docker
+The default scene is `assets/demo.json`, with output in `image.jpg`.
+Scene files follow the class [scene format](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/01-scene-format.md)
+(RFC 01, version 1.0): spheres, planes and OBJ meshes. Mesh paths are relative to
+the scene file, in its folder or below it, and `position` places the model's origin. When Make uses Docker
 Compose, keep the scene, its models and the output under the project directory.
 
 ---
@@ -205,6 +206,7 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0011-directional-shadows.md](docs/adr/0011-directional-shadows.md) — Directional shadows
   - [0012-json-scene-files.md](docs/adr/0012-json-scene-files.md) — JSON scene files
   - [0013-mirror-wraps-a-surface.md](docs/adr/0013-mirror-wraps-a-surface.md) — Mirror carries reflectivity and wraps a surface material
+  - [0014-scene-format-rfc-01.md](docs/adr/0014-scene-format-rfc-01.md) — Follow the class RFC 01 scene format
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

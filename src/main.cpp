@@ -13,7 +13,7 @@ int main(int argc, char **argv) {
     std::cerr << "Usage: raytracer [scene.json] [output.jpg|output.png]\n";
     return 1;
   }
-  const std::filesystem::path scenePath = argc > 1 ? argv[1] : "assets/scenes/demo.json";
+  const std::filesystem::path scenePath = argc > 1 ? argv[1] : "assets/demo.json";
   const std::filesystem::path output = argc > 2 ? argv[2] : "image.jpg";
   const auto extension = output.extension();
   if (extension != ".jpg" && extension != ".jpeg" && extension != ".png") {
@@ -23,6 +23,9 @@ int main(int argc, char **argv) {
 
   try {
     const SceneFile file = SceneLoader().load(scenePath);
+    for (const auto &warning : file.warnings) {
+      std::cerr << "warning: " << warning << '\n';
+    }
     const Image image =
         file.tracer.render(file.camera, file.scene, file.width, file.height);
 

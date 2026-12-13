@@ -34,3 +34,4 @@ Thumbs.db
 
 # Models are OBJ files: keep them, unlike compiled *.obj objects
 !assets/models/*.obj
+!tests/io/fixtures/models/*.obj

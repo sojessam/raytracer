@@ -45,6 +45,15 @@ TEST_CASE("Camera projects pixels in the plane facing its screen centre",
   REQUIRE_THROWS_AS(raytracer::Camera(eye, eye, 3), std::invalid_argument);
 }
 
+TEST_CASE("Camera refuses to look straight up or down", "[camera]") {
+  const raytracer::Vector eye(1, 2, 3);
+
+  REQUIRE_THROWS_AS(raytracer::Camera(eye, raytracer::Vector(1, 5, 3), 1),
+                    std::invalid_argument);
+  REQUIRE_THROWS_AS(raytracer::Camera(eye, raytracer::Vector(1, -5, 3), 1),
+                    std::invalid_argument);
+}
+
 TEST_CASE("Camera ray through center starts at the camera, along its direction",
           "[camera]") {
   raytracer::Camera camera(raytracer::Vector(0.0, 0.0, -1.0));

@@ -22,11 +22,13 @@ Camera::Camera(const Vector &position, const Vector &screenCentre,
     throw std::invalid_argument("Camera screenWidth must be positive and finite");
   }
 
+  // The screen is level: "level" has no meaning looking straight up or down.
+  if (view.x() == 0.0 && view.z() == 0.0) {
+    throw std::invalid_argument("Camera cannot look straight up or down");
+  }
+
   _direction = view * (1.0 / distance);
-  const Vector worldUp = std::abs(_direction.y()) < 1.0 - 1e-12
-                             ? Vector(0, 1, 0)
-                             : Vector(0, 0, -1);
-  _right = worldUp.cross(_direction).normalised();
+  _right = Vector(0, 1, 0).cross(_direction).normalised();
   _up = _direction.cross(_right);
 }
 

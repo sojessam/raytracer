@@ -32,6 +32,12 @@ const std::string sceneJson = R"({
   ]
 })";
 
+// The first sphere, turned into a mesh that reads the given model.
+const std::string sphere = R"("sphere", "position": {"x": 5, "y": 2, "z": 3}, "radius": 1)";
+std::string meshFrom(const std::string &obj) {
+  return R"("mesh", "position": {"x": 5, "y": 2, "z": 3}, "obj": ")" + obj + "\"";
+}
+
 } // namespace
 
 TEST_CASE("SceneLoader reads the scene, camera and render settings", "[scene_loader]") {
@@ -106,12 +112,74 @@ TEST_CASE("SceneLoader identifies unreadable or invalid scene input", "[scene_lo
   }
   SECTION("missing OBJ file") {
     std::string invalid = sceneJson;
-    invalid.replace(invalid.find("\"sphere\""), 8,
-                    R"("mesh", "obj": "missing-scene-model.obj")");
+    invalid.replace(invalid.find(sphere), sphere.size(),
+                    meshFrom("missing-scene-model.obj"));
     std::istringstream input(invalid);
     REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
                         ContainsSubstring("objects[0].obj: Cannot open OBJ file"));
   }
+}
+
+TEST_CASE("SceneLoader refuses the files RFC 01 refuses", "[scene_loader]") {
+  using Catch::Matchers::ContainsSubstring;
+  const auto refuses = [](const std::string &from, const std::string &to,
+                          const std::string &reason) {
+    std::string invalid = sceneJson;
+    invalid.replace(invalid.find(from), from.size(), to);
+    std::istringstream input(invalid);
+    REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
+                        ContainsSubstring(reason));
+  };
+  const std::string start = R"("image")";
+
+  refuses(R"("b": 0.8)", R"("b": 1.2)", "background.b must be in [0, 1]");
+  refuses(start, R"("version": "2.0", "image")", "version 2.0 is not supported");
+  refuses(start, R"("version": "1", "image")", "MAJOR.MINOR");
+  refuses(R"("sphere")", R"("cone")", "objects[0].type is unsupported: cone");
+  refuses(sphere, meshFrom("/models/monkey.obj"),
+          "objects[0].obj must be a relative path");
+  refuses(sphere, meshFrom("C:/models/monkey.obj"),
+          "objects[0].obj must be a relative path");
+  refuses(sphere, meshFrom("../models/monkey.obj"),
+          "objects[0].obj must not leave the scene's folder");
+  refuses(R"("radius": 1)", R"("raduis": 1, "radius": 1)",
+          "objects[0].raduis is not a known field");
+  refuses(start, R"("verison": "1.0", "image")", "verison is not a known field");
+  refuses(R"("x": 5)", R"("x": 5, "w": 1)", "objects[0].position.w is not a known field");
+  refuses(R"("radius": 1)", R"("radius": 1, "radius": 1)", "radius appears twice");
+  refuses(R"("type": "sphere")", R"("type": "sphere", "name": 7)",
+          "objects[0].name must be a string");
+  refuses(R"("reflections": 4)", R"("reflections": 4.5)", "reflections must be a whole");
+  refuses(R"("screenCentre": {"x": 2, "y": 2, "z": 3})",
+          R"("screenCentre": {"x": 1, "y": 3, "z": 3})", "straight up or down");
+}
+
+TEST_CASE("SceneLoader accepts version 1.0 and whole numbers written as decimals",
+          "[scene_loader]") {
+  std::string scene = sceneJson;
+  scene.replace(scene.find(R"("image")"), 7, R"("version": "1.0", "image")");
+  scene.replace(scene.find(R"("reflections": 4)"), 16, R"("reflections": 4.0)");
+  scene.replace(scene.find(R"("type": "sphere")"), 16,
+                R"("type": "sphere", "name": "mirror ball")");
+  std::istringstream input(scene);
+
+  const auto file = raytracer::SceneLoader().read(input);
+
+  REQUIRE(file.tracer.reflections() == 4);
+  REQUIRE(file.warnings.empty());
+}
+
+TEST_CASE("SceneLoader ignores unknown fields of a newer minor version with a warning",
+          "[scene_loader]") {
+  std::string scene = sceneJson;
+  scene.replace(scene.find(R"("image")"), 7,
+                R"("version": "1.3", "fog": 0.2, "image")");
+  std::istringstream input(scene);
+
+  const auto file = raytracer::SceneLoader().read(input);
+
+  REQUIRE(file.warnings.size() == 1);
+  REQUIRE(file.warnings[0] == "fog is not a known field: ignored");
 }
 
 TEST_CASE("SceneLoader loads OBJ paths relative to the scene and places meshes",

@@ -12,7 +12,7 @@ else
 endif
 
 CMAKE_FLAGS := -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-SCENE ?= assets/scenes/demo.json
+SCENE ?= assets/demo.json
 OUTPUT ?= image.jpg
 
 build:
