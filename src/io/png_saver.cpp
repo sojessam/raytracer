@@ -3,7 +3,6 @@
 
 #include "lodepng.h"
 
-#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -21,11 +20,6 @@ void PngSaver::save(const Image &image, const std::string &filepath) {
 
   std::vector<unsigned char> pngBuffer;
   pngBuffer.reserve(static_cast<std::size_t>(width) * height * 4);
-
-  auto toByte = [](double val) -> unsigned char {
-    double clamped = std::clamp(val, 0.0, 1.0);
-    return static_cast<unsigned char>(clamped * 255.0 + 0.5);
-  };
 
   for (unsigned int y = 0; y < height; ++y) {
     for (unsigned int x = 0; x < width; ++x) {

@@ -50,8 +50,9 @@ Ray Camera::rayThroughPixel(int column, int row, int imageWidth,
   double x = ((column + 0.5) - (imageWidth / 2.0)) * pixelSize;
   double y = -((row + 0.5) - (imageHeight / 2.0)) * pixelSize;
 
+  // Through the pixel's centre, with a unit direction (RFC 02, 2.5).
   const Vector toPixel = (_screenCentre - _position) + _right * x + _up * y;
-  return Ray(_position, toPixel);
+  return Ray(_position, toPixel.normalised());
 }
 
 } // namespace raytracer

@@ -207,6 +207,7 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0012-json-scene-files.md](docs/adr/0012-json-scene-files.md) — JSON scene files
   - [0013-mirror-wraps-a-surface.md](docs/adr/0013-mirror-wraps-a-surface.md) — Mirror carries reflectivity and wraps a surface material
   - [0014-scene-format-rfc-01.md](docs/adr/0014-scene-format-rfc-01.md) — Follow the class RFC 01 scene format
+  - [0015-rendering-rules-rfc-02.md](docs/adr/0015-rendering-rules-rfc-02.md) — Follow the class RFC 02 rendering rules
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

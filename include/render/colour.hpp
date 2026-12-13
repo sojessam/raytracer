@@ -27,4 +27,8 @@ private:
 // Non-member operator for scalar * Colour
 Colour operator*(double scalar, const Colour &colour);
 
+// Turns one component of a pixel's final colour into a byte (RFC 02, 2.3):
+// clamp to [0, 1], scale by 255, then truncate. No rounding, no gamma.
+unsigned char toByte(double component);
+
 } // namespace raytracer

@@ -4,7 +4,6 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
-#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -15,10 +14,6 @@ namespace {
 
 constexpr int kQuality = 90; // 1 to 100: good enough for a preview (ADR 0008)
 constexpr int kChannels = 3; // RGB: JPEG has no alpha
-
-unsigned char toByte(double value) {
-  return static_cast<unsigned char>(std::clamp(value, 0.0, 1.0) * 255.0 + 0.5);
-}
 
 } // namespace
 

@@ -1,5 +1,7 @@
 #include "render/colour.hpp"
 
+#include <algorithm>
+
 namespace raytracer {
 
 Colour::Colour() : _r(0.0), _g(0.0), _b(0.0) {}
@@ -26,6 +28,10 @@ Colour Colour::operator+(const Colour &other) const {
 
 Colour operator*(double scalar, const Colour &colour) {
   return colour * scalar;
+}
+
+unsigned char toByte(double component) {
+  return static_cast<unsigned char>(std::clamp(component, 0.0, 1.0) * 255.0);
 }
 
 } // namespace raytracer
