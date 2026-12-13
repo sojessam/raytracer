@@ -11,6 +11,10 @@ Controller::Controller(unsigned short port, std::chrono::milliseconds helloTimeo
 
 unsigned short Controller::port() const { return _listener.port(); }
 
+bool Controller::waiting(std::chrono::milliseconds timeout) const {
+  return _listener.waiting(timeout);
+}
+
 WorkerConnection Controller::accept() {
   Connection connection = _listener.accept();
   const std::string id = std::to_string(++_accepted);

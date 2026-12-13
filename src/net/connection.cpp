@@ -1,11 +1,10 @@
 #include "net/connection.hpp"
+#include "readable.hpp"
 
 #include <netdb.h>
-#include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
-#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <memory>
@@ -28,19 +27,8 @@ std::runtime_error systemError(const std::string &what) {
 // Returns once the socket has bytes to read; throws when the deadline passes.
 void waitUntil(int socket, std::chrono::steady_clock::time_point deadline) {
   using namespace std::chrono;
-  for (;;) {
-    const auto left = duration_cast<milliseconds>(deadline - steady_clock::now());
-    pollfd ready{socket, POLLIN, 0};
-    const int result = ::poll(&ready, 1, static_cast<int>(std::max<long long>(left.count(), 0)));
-    if (result > 0) {
-      return;
-    }
-    if (result == 0) {
-      throw std::runtime_error("timed out");
-    }
-    if (errno != EINTR) {
-      throw systemError("poll");
-    }
+  if (!readable(socket, duration_cast<milliseconds>(deadline - steady_clock::now()))) {
+    throw std::runtime_error("timed out");
   }
 }
 
@@ -92,6 +80,10 @@ Connection::~Connection() {
   if (_socket >= 0) {
     ::close(_socket);
   }
+}
+
+bool Connection::readable(std::chrono::milliseconds timeout) const {
+  return raytracer::readable(_socket, timeout);
 }
 
 void Connection::write(std::string_view bytes) {

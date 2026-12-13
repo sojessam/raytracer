@@ -2,6 +2,8 @@
 
 #include "net/connection.hpp"
 
+#include <chrono>
+
 namespace raytracer {
 
 // Listens for TCP connections on every interface, until destroyed.
@@ -14,6 +16,8 @@ public:
   ~Listener();
 
   unsigned short port() const;
+  // Whether a connection waits to be accepted within the timeout.
+  bool waiting(std::chrono::milliseconds timeout) const;
   Connection accept();
 
 private:

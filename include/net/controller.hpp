@@ -23,6 +23,8 @@ public:
                       std::chrono::milliseconds helloTimeout = std::chrono::seconds(10));
 
   unsigned short port() const;
+  // Whether a worker waits to be accepted within the timeout.
+  bool waiting(std::chrono::milliseconds timeout) const;
 
   // Accepts the next connection and answers its hello with welcome and a new
   // id (rule 4). Otherwise, or without a complete hello before the timeout,

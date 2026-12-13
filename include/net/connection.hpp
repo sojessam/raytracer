@@ -24,6 +24,8 @@ public:
   Connection &operator=(const Connection &) = delete;
   ~Connection();
 
+  // Whether bytes arrive within the timeout, without reading them.
+  bool readable(std::chrono::milliseconds timeout) const;
   void write(std::string_view bytes);
   // Reads exactly `size` bytes, however TCP cuts them.
   std::string read(std::size_t size, Deadline deadline = std::nullopt);

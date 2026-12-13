@@ -116,7 +116,7 @@ TEST_CASE("SceneLoader identifies unreadable or invalid scene input", "[scene_lo
                     meshFrom("missing-scene-model.obj"));
     std::istringstream input(invalid);
     REQUIRE_THROWS_WITH(raytracer::SceneLoader().read(input),
-                        ContainsSubstring("objects[0].obj: Cannot open OBJ file"));
+                        ContainsSubstring("objects[0].obj: Cannot open"));
   }
 }
 

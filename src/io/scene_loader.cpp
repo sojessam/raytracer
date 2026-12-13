@@ -2,6 +2,7 @@
 #include "geometry/plane.hpp"
 #include "geometry/sphere.hpp"
 #include "io/obj_loader.hpp"
+#include "io/read_file.hpp"
 #include "material/lambert_shader.hpp"
 #include "material/mirror.hpp"
 
@@ -16,6 +17,7 @@
 #include <memory>
 #include <regex>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -181,8 +183,7 @@ bool newerMinorVersion(const Json &document) {
 }
 
 // A model path is relative and stays in the scene's folder or below it.
-std::filesystem::path modelPath(const Json &object, const std::string &path,
-                                const std::filesystem::path &sceneDirectory) {
+std::string modelPath(const Json &object, const std::string &path) {
   const std::string obj = string(object, path, "obj");
   const std::filesystem::path relative(obj);
   if (relative.has_root_path() || (obj.size() > 1 && obj[1] == ':')) {
@@ -193,11 +194,11 @@ std::filesystem::path modelPath(const Json &object, const std::string &path,
       throw std::runtime_error(path + ".obj must not leave the scene's folder: " + obj);
     }
   }
-  return sceneDirectory / relative;
+  return obj;
 }
 
 void addObject(Scene &scene, const Json &object, const std::string &path,
-               const std::filesystem::path &sceneDirectory,
+               const SceneLoader::ModelReader &models,
                const UnknownFields &unknown) {
   const std::string type = string(object, path, "type");
   if (type == "sphere") {
@@ -235,9 +236,10 @@ void addObject(Scene &scene, const Json &object, const std::string &path,
   }
 
   if (type == "mesh") {
-    const auto objPath = modelPath(object, path, sceneDirectory);
+    const std::string obj = modelPath(object, path);
     try {
-      auto mesh = std::make_unique<Mesh>(ObjLoader().load(objPath.string(), shader));
+      std::istringstream model(models(obj));
+      auto mesh = std::make_unique<Mesh>(ObjLoader().read(model, shader));
       mesh->translate(position);
       scene.add(std::move(mesh));
     } catch (const std::runtime_error &error) {
@@ -268,6 +270,12 @@ SceneFile SceneLoader::load(const std::filesystem::path &filepath) const {
 
 SceneFile SceneLoader::read(std::istream &input,
                             const std::filesystem::path &sceneDirectory) const {
+  return read(input, [&sceneDirectory](const std::string &obj) {
+    return readFile(sceneDirectory / obj);
+  });
+}
+
+SceneFile SceneLoader::read(std::istream &input, const ModelReader &models) const {
   const Json document = parse(input);
   if (!document.is_object()) {
     throw std::runtime_error("the scene must be a JSON object");
@@ -311,7 +319,7 @@ SceneFile SceneLoader::read(std::istream &input,
   }
   for (std::size_t index = 0; index < objects.size(); ++index) {
     addObject(sceneFile.scene, objects[index],
-              "objects[" + std::to_string(index) + "]", sceneDirectory, unknown);
+              "objects[" + std::to_string(index) + "]", models, unknown);
   }
   sceneFile.warnings = std::move(warnings);
   return sceneFile;

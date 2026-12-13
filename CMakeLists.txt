@@ -94,6 +94,12 @@ add_library(raytracer_core
     src/net/message.cpp
     src/net/worker.cpp
     src/net/controller.cpp
+    src/net/readable.cpp
+    src/net/base64.cpp
+    src/net/scene_message.cpp
+    src/net/render_job.cpp
+    src/net/worker_session.cpp
+    src/io/read_file.cpp
 )
 
 target_include_directories(raytracer_core
@@ -101,10 +107,13 @@ target_include_directories(raytracer_core
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
-# Messages between controller and workers are JSON objects (ADR 0016).
+# Messages between controller and workers are JSON objects (ADR 0016); the
+# controller serves each worker on its own thread (ADR 0017).
+find_package(Threads REQUIRED)
 target_link_libraries(raytracer_core
     PUBLIC
         nlohmann_json::nlohmann_json
+        Threads::Threads
     PRIVATE
         lodepng
         stb
@@ -172,6 +181,11 @@ if(BUILD_TESTING)
         tests/net/test_message.cpp
         tests/net/test_worker.cpp
         tests/net/test_controller.cpp
+        tests/net/test_base64.cpp
+        tests/net/test_scene_message.cpp
+        tests/net/test_render_job.cpp
+        tests/net/test_worker_session.cpp
+        tests/io/test_read_file.cpp
     )
 
     target_link_libraries(raytracer_tests

@@ -1,4 +1,5 @@
 #include "net/listener.hpp"
+#include "readable.hpp"
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -38,6 +39,10 @@ Listener::Listener(unsigned short port) : _socket(::socket(AF_INET, SOCK_STREAM,
 Listener::~Listener() { ::close(_socket); }
 
 unsigned short Listener::port() const { return _port; }
+
+bool Listener::waiting(std::chrono::milliseconds timeout) const {
+  return readable(_socket, timeout);
+}
 
 Connection Listener::accept() {
   for (;;) {
