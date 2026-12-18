@@ -4,6 +4,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <chrono>
 #include <string>
 #include <thread>
 
@@ -63,8 +64,20 @@ TEST_CASE("serveWorker sends the scene, then one task per ready", "[net]") {
 
   REQUIRE(task == Message{{"type", "task"}, {"id", "t-0001"}, {"x", 0}, {"y", 0},
                           {"width", 1}, {"height", 1}});
-  // A repeated ready is the same request: the same task, not a second one.
-  REQUIRE(session.ask(ready) == task);
+}
+
+TEST_CASE("serveWorker ignores a ready while the worker has a task", "[net]") {
+  Session session(1, 1);
+  session.start();
+  raytracer::receiveMessage(session.worker);
+  const Message task = session.ask(ready);
+
+  raytracer::sendMessage(session.worker, ready);
+  raytracer::sendMessage(session.worker, ready);
+
+  REQUIRE_FALSE(session.worker.readable(std::chrono::milliseconds(200)));
+  raytracer::sendMessage(session.worker, result(task, 1, "\x01\x02\x03"));
+  REQUIRE(session.ask(ready)["type"] == "done");
 }
 
 TEST_CASE("serveWorker places a result, then says done when the render is", "[net]") {

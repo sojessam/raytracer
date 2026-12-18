@@ -13,7 +13,7 @@ The RFC's text calls `scene` "the scene object", but its example holds "the base
   - `base64` encodes files and pixels.
   - `sceneMessage` reads the scene and each distinct model once, under its exact `obj` string, and refuses a message over 64 MiB before any worker comes. `readSceneMessage` reads it back with part 01's rules.
   - `RenderJob` cuts the image into tiles `t-0001`, `t-0002`… of at most 64 by 64. It gives each tile out once, takes it back when released, keeps the first result, and builds the `Image`. A mutex guards it.
-  - `serveWorker` is the controller's side of one connection. A repeated `ready` gets the same task again. A result that fails the format checks, a `task-error`, or a lost connection gives the tile back to the job.
+  - `serveWorker` is the controller's side of one connection. A `ready` from a worker that has a task outstanding gets no answer (erratum #30): answering it with the task again or with `idle` would make the copies never stop. A result that fails the format checks, a `task-error`, or a lost connection gives the tile back to the job.
   - `Worker::serve` is the worker's side. It sends `ready` when nothing is waiting, sends it again after 1 s without an answer, waits 200 ms after `idle`, and stops after `done`. A task that arrives without a `ready` came while it rendered: it answers `busy`.
 - `raytracer controller PORT SCENE OUTPUT` serves each worker on its own thread, saves the image once every tile is complete, then waits for the sessions to end.
 

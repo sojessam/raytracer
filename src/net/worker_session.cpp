@@ -41,10 +41,11 @@ void serveWorker(Connection &connection, RenderJob &job, const Message &scene) {
       const Message message = receiveMessage(connection);
       const std::string type = message["type"];
       if (type == "ready") {
-        // A repeated ready asks for the same task, not a second one.
-        if (!given) {
-          given = job.take();
+        // A worker that has a task outstanding asks for nothing: no answer.
+        if (given) {
+          continue;
         }
+        given = job.take();
         if (given) {
           sendMessage(connection, taskMessage(*given));
         } else if (job.finished()) {
