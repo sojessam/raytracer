@@ -55,3 +55,17 @@ TEST_CASE("Colour addition", "[colour]") {
   REQUIRE_THAT(result.g(), WithinAbs(0.75, 1e-9));
   REQUIRE_THAT(result.b(), WithinAbs(1.0, 1e-9));
 }
+
+TEST_CASE("toByte clamps, scales by 255 and truncates (RFC 02, 2.3)", "[colour]") {
+  using raytracer::toByte;
+
+  // The sky of the client's set-1: (114, 158, 216), not rounded to (115, 158, 217).
+  REQUIRE(toByte(0.45) == 114);
+  REQUIRE(toByte(0.62) == 158);
+  REQUIRE(toByte(0.85) == 216);
+
+  // Out of range: clamped first.
+  REQUIRE(toByte(1.2) == 255);
+  REQUIRE(toByte(0.5) == 127);
+  REQUIRE(toByte(-0.1) == 0);
+}

@@ -48,6 +48,28 @@ TEST_CASE("PngSaver saves an image to a valid PNG file", "[io]") {
   std::remove(filename.c_str());
 }
 
+TEST_CASE("PngSaver writes 8-bit RGB, even with one colour", "[io]") {
+  raytracer::Image image(3, 2);
+  for (unsigned int y = 0; y < 2; ++y) {
+    for (unsigned int x = 0; x < 3; ++x) {
+      image.setPixel(x, y, raytracer::Colour(0.5, 0.25, 0.75));
+    }
+  }
+  const std::string filename = "test_one_colour.png";
+
+  raytracer::PngSaver().save(image, filename);
+
+  std::vector<unsigned char> png;
+  REQUIRE(lodepng::load_file(png, filename) == 0);
+  lodepng::State state;
+  unsigned int width = 0;
+  unsigned int height = 0;
+  REQUIRE(lodepng_inspect(&width, &height, &state, png.data(), png.size()) == 0);
+  REQUIRE(state.info_png.color.colortype == LCT_RGB);
+  REQUIRE(state.info_png.color.bitdepth == 8);
+  std::remove(filename.c_str());
+}
+
 TEST_CASE("PngSaver default filepath is image.png", "[io]") {
   raytracer::PngSaver saver;
   REQUIRE(saver.filepath() == "image.png");

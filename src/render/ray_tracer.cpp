@@ -38,6 +38,11 @@ Colour RayTracer::trace(const Ray &ray, const Scene &scene, int bounces) const {
   if (!hit) {
     return _background;
   }
+  // Every surface is two-sided: light, shadow ray and reflection use the side
+  // the ray sees, whatever the winding of a triangle.
+  if (hit->normal.dot(ray.direction()) > 0.0) {
+    hit->normal = hit->normal * -1.0;
+  }
   if (!hit->material) {
     return Colour();
   }
@@ -59,7 +64,8 @@ Colour RayTracer::trace(const Ray &ray, const Scene &scene, int bounces) const {
   Ray reflected(hit->point + direction * surfaceOffset, direction);
   Colour seen = trace(reflected, scene, bounces - 1);
 
-  return colour * (1.0 - reflectivity) + seen * reflectivity;
+  // RFC 02: the surface keeps its whole colour, and the reflection is added.
+  return colour + seen * reflectivity;
 }
 
 void RayTracer::render(const Camera &camera, const Scene &scene,

@@ -17,7 +17,7 @@ A material colours a hit from the hit and the light alone (`Material::shade`). T
 - `Material` gets `virtual double reflectivity() const`, which returns `0.0` by default: from 0 (no mirror) to 1 (perfect mirror).
 - `Mirror` is a black `Material` whose constructor throws `std::invalid_argument` for non-finite reflectivity or values outside `[0, 1]`.
 - `Vector::reflected(normal)` gives the new direction: `d - 2 (d · n) n`.
-- `RayTracer::trace` blends the local shade and the reflected colour using `shade × (1 - reflectivity) + seen × reflectivity`. The reflected ray starts a tiny step (`1e-6`) along its direction to avoid an immediate hit on the same surface.
+- `RayTracer::trace` blends the local shade and the reflected colour using `shade × (1 - reflectivity) + seen × reflectivity`. *Replaced by [ADR 0020](0020-shading-as-rfc-02-and-07.md): `shade + reflectivity × seen`.* The reflected ray starts a tiny step (`1e-6`) along its direction to avoid an immediate hit on the same surface.
 - Rendering allows up to five bounces by default. Reflection beyond the bounce limit contributes black, which bounds recursion between facing mirrors.
 
 ## Status

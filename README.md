@@ -10,7 +10,7 @@ Just like `npm run` scripts, you can use the root [`Makefile`](Makefile) from yo
 
 ```bash
 make build      # Configure CMake and compile all targets
-make start      # Build and render assets/scenes/demo.json (alias: make run)
+make start      # Build and render assets/demo.json (alias: make run)
 make test       # Build (if needed) and run the Catch2 unit test suite via CTest
 make clean      # Remove the build/ directory
 make container  # Open an interactive bash shell inside the Dev Container
@@ -22,10 +22,37 @@ To render a different scene and save a PNG:
 make run SCENE=path/to/scene.json OUTPUT=image.png
 ```
 
-The default scene is `assets/scenes/demo.json`, with output in `image.jpg`.
-Scene files support spheres, planes and OBJ meshes. Mesh paths are relative to
-the scene file and `position` places the model's origin. When Make uses Docker
+The default scene is `assets/demo.json`, with output in `image.jpg`.
+Scene files follow the class [scene format](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/01-scene-format.md)
+(RFC 01, version 1.0): spheres, planes and OBJ meshes. Mesh paths are relative to
+the scene file, in its folder or below it, and `position` places the model's origin. When Make uses Docker
 Compose, keep the scene, its models and the output under the project directory.
+
+A controller can share a render between workers over TCP, as the class
+[connection](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/03-connection.md) and
+[tasks](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/04-tasks-and-results.md) RFCs say:
+
+```bash
+./build/raytracer controller 4242 assets/demo.json
+./build/raytracer worker 127.0.0.1 4242 GROUP LOGIN
+```
+
+The controller sends the scene and its models to each worker, gives them 64 by 64
+rectangles to render, and saves the image when every rectangle is back. A worker
+started before its controller, or that loses it, connects again every second, and
+serves every render after it.
+
+As the [run report](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/06-run-report.md)
+RFC says, the controller prints `join`, `left` and `progress` lines during the render,
+then three `summary` lines. Each run leaves a folder `runs/YYYYMMDDTHHMMSSZ/` with
+`image.png` and `report.json`: every worker, task and attempt, with times in
+milliseconds since the start. `Ctrl+C` stops the run: the report is still written,
+with the status `failed`, and there is no image.
+
+The [acceptance](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/07-acceptance.md)
+RFC compares an image with its expected image. `make conformance` renders every scene of
+[`conformance/`](conformance/) and checks it with `node conformance/compare.mjs`
+(Node.js 20 or later).
 
 ---
 
@@ -205,6 +232,13 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0011-directional-shadows.md](docs/adr/0011-directional-shadows.md) — Directional shadows
   - [0012-json-scene-files.md](docs/adr/0012-json-scene-files.md) — JSON scene files
   - [0013-mirror-wraps-a-surface.md](docs/adr/0013-mirror-wraps-a-surface.md) — Mirror carries reflectivity and wraps a surface material
+  - [0014-scene-format-rfc-01.md](docs/adr/0014-scene-format-rfc-01.md) — Follow the class RFC 01 scene format
+  - [0015-rendering-rules-rfc-02.md](docs/adr/0015-rendering-rules-rfc-02.md) — Follow the class RFC 02 rendering rules
+  - [0016-connection-rfc-03.md](docs/adr/0016-connection-rfc-03.md) — Connect workers to the controller as RFC 03 says
+  - [0017-tasks-and-results-rfc-04.md](docs/adr/0017-tasks-and-results-rfc-04.md) — Share a render between workers as RFC 04 says
+  - [0018-run-report-rfc-06.md](docs/adr/0018-run-report-rfc-06.md) — Report each run as RFC 06 says
+  - [0019-acceptance-rfc-07.md](docs/adr/0019-acceptance-rfc-07.md) — Check images as RFC 07 says
+  - [0020-shading-as-rfc-02-and-07.md](docs/adr/0020-shading-as-rfc-02-and-07.md) — Shade and reflect as RFC 02 and RFC 07's conformance scenes do
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

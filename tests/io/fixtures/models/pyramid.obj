@@ -1,0 +1,14 @@
+# Square pyramid, base turned 45 degrees around y so 2 faces face the camera.
+# Corners are listed counter-clockwise seen from outside: (b - a) x (c - a)
+# then points out of the pyramid.
+v 0.7 -1.5 2
+v 1.7 -1.5 1
+v 2.7 -1.5 2
+v 1.7 -1.5 3
+v 1.7 1 2
+
+f 1 5 2
+f 2 5 3
+f 3 5 4
+f 4 5 1
+f 1 2 3 4

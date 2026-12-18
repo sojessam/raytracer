@@ -43,22 +43,25 @@ Vector readVertex(std::istream &words, const std::string &source,
 
 std::size_t vertexIndex(std::string_view corner, std::size_t vertexCount,
                         const std::string &source, std::size_t lineNumber) {
-  // Only the vertex index is used in the v, v/vt and v/vt/vn forms.
-  std::string_view index = corner.substr(0, corner.find('/'));
-  if (index.starts_with('+')) {
-    index.remove_prefix(1);
+  // Only the vertex index is used in the i, i/t, i//n and i/t/n forms.
+  // It starts at 1; a negative index counts back from the last vertex read.
+  std::string_view text = corner.substr(0, corner.find('/'));
+  if (text.starts_with('+')) {
+    text.remove_prefix(1);
   }
-  std::size_t result = 0;
-  const char *end = index.data() + index.size();
-  const auto parsed = std::from_chars(index.data(), end, result);
-  if (parsed.ec != std::errc{} || parsed.ptr != end || result == 0) {
+  long long index = 0;
+  const char *end = text.data() + text.size();
+  const auto parsed = std::from_chars(text.data(), end, index);
+  if (parsed.ec != std::errc{} || parsed.ptr != end || index == 0) {
     invalidObj(source, lineNumber,
-               "invalid OBJ vertex index (expected a positive integer)");
+               "invalid OBJ vertex index (expected a non-zero integer)");
   }
-  if (result > vertexCount) {
+  const auto count = static_cast<long long>(vertexCount);
+  const long long position = index > 0 ? index - 1 : count + index;
+  if (position < 0 || position >= count) {
     invalidObj(source, lineNumber, "OBJ face uses a missing vertex");
   }
-  return result - 1;
+  return static_cast<std::size_t>(position);
 }
 
 // Reads the corners of an `f` record and appends its triangles.

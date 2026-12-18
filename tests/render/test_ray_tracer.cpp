@@ -1,5 +1,6 @@
 #include "geometry/plane.hpp"
 #include "geometry/sphere.hpp"
+#include "geometry/triangle.hpp"
 #include "material/flat_shader.hpp"
 #include "material/lambert_shader.hpp"
 #include "material/mirror.hpp"
@@ -243,4 +244,46 @@ TEST_CASE("RayTracer shades only surfaces that can see the sun",
 
     REQUIRE(tracer.trace(primary, scene).r() == 0.0);
   }
+}
+
+TEST_CASE("RayTracer adds reflectivity x what it sees to the surface's own "
+          "colour, as RFC 07's mirror scene does",
+          "[ray_tracer]") {
+  using namespace raytracer;
+  using Catch::Matchers::WithinAbs;
+  // A polished grey wall facing the ray: its own colour stays whole, and
+  // half of the sky it reflects is added on top (conformance/mirror: the lit
+  // floor is 0.4303 + 0.5 x sky, not 0.5 x 0.4303 + 0.5 x sky).
+  const Colour sky(0.45, 0.62, 0.85);
+  const Ray ray(Vector(), Vector(0, 0, 1));
+  Scene scene(Vector(0, 0, -1));
+  scene.add(std::make_unique<Plane>(
+      Vector(0, 0, 5), Vector(0, 0, -1),
+      std::make_shared<Mirror>(
+          0.5, std::make_shared<FlatShader>(Colour(0.4303, 0.4303, 0.4303)))));
+
+  const Colour colour = RayTracer(sky, 1).trace(ray, scene);
+
+  REQUIRE_THAT(colour.r(), WithinAbs(0.6553, 1e-12));
+  REQUIRE_THAT(colour.g(), WithinAbs(0.7403, 1e-12));
+  REQUIRE_THAT(colour.b(), WithinAbs(0.8553, 1e-12));
+}
+
+TEST_CASE("RayTracer turns a surface's normal towards the ray, so a triangle "
+          "is lit on both sides, as RFC 07's mesh scene does",
+          "[ray_tracer]") {
+  using namespace raytracer;
+  using Catch::Matchers::WithinAbs;
+  // At z = 5, wound so that its normal is (0, 0, 1): away from the ray, and
+  // away from the sun, which shines from the camera's side.
+  Scene scene(Vector(0, 0, -1), 0.1);
+  scene.add(std::make_unique<Triangle>(
+      Vector(-1, -1, 5), Vector(1, -1, 5), Vector(0, 1, 5),
+      std::make_shared<LambertShader>(Colour(1.0, 1.0, 1.0))));
+  REQUIRE(scene.nearestHit(Ray(Vector(), Vector(0, 0, 1)))->normal.z() > 0.0);
+
+  const Colour colour =
+      RayTracer(Colour(), 0).trace(Ray(Vector(), Vector(0, 0, 1)), scene);
+
+  REQUIRE_THAT(colour.r(), WithinAbs(1.1, 1e-12));
 }
