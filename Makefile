@@ -1,4 +1,4 @@
-.PHONY: build start run test clean container
+.PHONY: build start run test conformance clean container
 
 # If cmake and ninja are both available in the current environment (e.g., inside the
 # Dev Container), run commands directly. Otherwise, run them inside the Dev Container
@@ -25,6 +25,19 @@ run: start
 
 test: build
 	$(RUN) ctest --test-dir build --output-on-failure
+
+# Renders each scene of conformance/ and compares it with its expected image
+# (RFC 07). The tool runs with the host's Node.js 20 or later.
+EXACT_SCENES := flat
+
+conformance: build
+	@failed=0; for dir in conformance/*/; do \
+	  name=$$(basename $$dir); exact=""; \
+	  case " $(EXACT_SCENES) " in *" $$name "*) exact=--exact;; esac; \
+	  echo "== $$name $$exact"; \
+	  $(RUN) ./build/raytracer $$dir/scene.json build/conformance-$$name.png > /dev/null || exit 1; \
+	  node conformance/compare.mjs $$dir/expected.png build/conformance-$$name.png $$exact || failed=1; \
+	done; exit $$failed
 
 clean:
 	rm -rf build

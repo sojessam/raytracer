@@ -18,4 +18,4 @@ Proposed
 
 - The sky of `set-1` is `(114, 158, 216)`, as in the client's renders. A colour of `0.5` is now 127, not 128.
 - A new image format gets the same bytes by calling `toByte`.
-- The other open questions of RFC 02 (the colour of a ray that runs out of bounces, shadows and ambient, offsets) are left as they are until the RFC answers them.
+- The other open questions of RFC 02 (the colour of a ray that runs out of bounces, shadows and ambient, offsets) are left as they are until the RFC answers them. [ADR 0020](0020-shading-as-rfc-02-and-07.md) settles ambient, the reflection mix and two-sided surfaces from RFC 02's Rationale and RFC 07's conformance scenes.

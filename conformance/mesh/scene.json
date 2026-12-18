@@ -1,0 +1,76 @@
+{
+  "version": "1.0",
+  "image": {
+    "width": 320,
+    "height": 180
+  },
+  "camera": {
+    "eye": {
+      "x": 0,
+      "y": 2,
+      "z": -1
+    },
+    "screenCentre": {
+      "x": 0,
+      "y": 2,
+      "z": 0
+    },
+    "screenWidth": 2
+  },
+  "reflections": 0,
+  "ambient": 0.1,
+  "background": {
+    "r": 0.45,
+    "g": 0.62,
+    "b": 0.85
+  },
+  "sun": {
+    "direction": {
+      "x": 1,
+      "y": -1.5,
+      "z": 0.8
+    }
+  },
+  "objects": [
+    {
+      "type": "mesh",
+      "name": "cube",
+      "obj": "models/cube.obj",
+      "position": {
+        "x": 1,
+        "y": 0,
+        "z": 6
+      },
+      "material": {
+        "colour": {
+          "r": 0.9,
+          "g": 0.12,
+          "b": 0.1
+        },
+        "reflectivity": 0
+      }
+    },
+    {
+      "type": "plane",
+      "name": "floor",
+      "position": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "normal": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "material": {
+        "colour": {
+          "r": 0.5,
+          "g": 0.5,
+          "b": 0.5
+        },
+        "reflectivity": 0
+      }
+    }
+  ]
+}

@@ -30,8 +30,17 @@ void PngSaver::save(const Image &image, const std::string &filepath) {
     }
   }
 
-  unsigned int error =
-      lodepng::encode(filepath, pngBuffer, width, height, LCT_RGB, 8); // RFC 06: no alpha
+  // Always 8-bit RGB, without alpha (RFC 06): by default lodepng would pick a
+  // palette or fewer bits when the image has few colours.
+  lodepng::State state;
+  state.encoder.auto_convert = 0;
+  state.info_raw.colortype = LCT_RGB;
+  state.info_png.color.colortype = LCT_RGB;
+  std::vector<unsigned char> png;
+  unsigned int error = lodepng::encode(png, pngBuffer, width, height, state);
+  if (error == 0) {
+    error = lodepng::save_file(png, filepath);
+  }
   if (error != 0) {
     throw std::runtime_error("Failed to save PNG '" + filepath +
                              "': " + lodepng_error_text(error));

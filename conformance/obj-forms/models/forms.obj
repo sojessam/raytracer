@@ -1,0 +1,57 @@
+# obj-forms: the face forms of part 01, one shape for each.
+# All shapes lie in the plane z = 0 and face the camera.
+# Corners go clockwise as seen from the camera, as in the client's cube.obj.
+#
+#   top row:    f i        f i/t       f i//n
+#   bottom row: f i/t/n    f negative  f pentagon (i/t/n)
+#
+# The vt and vn indices never equal the vertex indices, so a reader
+# that takes the wrong number of i/t, i//n or i/t/n draws the wrong
+# shape, or nothing, instead of the right one.
+
+vt 0.0 0.0
+vt 1.0 0.0
+vt 0.5 1.0
+vt 0.0 1.0
+vt 1.0 1.0
+vn 0.0 0.0 -1.0
+
+# 1. f i, top left
+v -4.0 2.9 0.0
+v -2.7 0.7 0.0
+v -5.3 0.7 0.0
+f 1 2 3
+
+# 2. f i/t, top middle
+v 0.0 2.9 0.0
+v 1.3 0.7 0.0
+v -1.3 0.7 0.0
+f 4/1 5/2 6/3
+
+# 3. f i//n, top right
+v 4.0 2.9 0.0
+v 5.3 0.7 0.0
+v 2.7 0.7 0.0
+f 7//1 8//1 9//1
+
+# 4. f i/t/n, bottom left
+v -4.0 -0.5 0.0
+v -2.7 -2.7 0.0
+v -5.3 -2.7 0.0
+f 10/1/1 11/2/1 12/3/1
+
+# 5. Negative indices, bottom middle: vertices 13, 14 and 15.
+# -1 is the last vertex read before this line, not the last of the file.
+v -1.3 -2.7 0.0
+v 0.0 -0.5 0.0
+v 1.3 -2.7 0.0
+f -3 -2 -1
+
+# 6. A flat, convex pentagon, bottom right. Cut as a fan from its
+# first vertex: (16, 17, 18), (16, 18, 19), (16, 19, 20).
+v 4.0 -0.4 0.0
+v 5.2 -1.3 0.0
+v 4.8 -2.8 0.0
+v 3.2 -2.8 0.0
+v 2.8 -1.3 0.0
+f 16/1/1 17/2/1 18/3/1 19/4/1 20/5/1
