@@ -33,7 +33,7 @@ A controller can share a render between workers over TCP, as the class
 [tasks](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/04-tasks-and-results.md) RFCs say:
 
 ```bash
-./build/raytracer controller 4242 assets/demo.json image.png
+./build/raytracer controller 4242 assets/demo.json
 ./build/raytracer worker 127.0.0.1 4242 GROUP LOGIN
 ```
 
@@ -41,6 +41,13 @@ The controller sends the scene and its models to each worker, gives them 64 by 6
 rectangles to render, and saves the image when every rectangle is back. A worker
 started before its controller, or that loses it, connects again every second, and
 serves every render after it.
+
+As the [run report](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/06-run-report.md)
+RFC says, the controller prints `join`, `left` and `progress` lines during the render,
+then three `summary` lines. Each run leaves a folder `runs/YYYYMMDDTHHMMSSZ/` with
+`image.png` and `report.json`: every worker, task and attempt, with times in
+milliseconds since the start. `Ctrl+C` stops the run: the report is still written,
+with the status `failed`, and there is no image.
 
 ---
 
@@ -224,6 +231,7 @@ Improve naming, structure, performance, or eliminate duplication, running `make 
   - [0015-rendering-rules-rfc-02.md](docs/adr/0015-rendering-rules-rfc-02.md) — Follow the class RFC 02 rendering rules
   - [0016-connection-rfc-03.md](docs/adr/0016-connection-rfc-03.md) — Connect workers to the controller as RFC 03 says
   - [0017-tasks-and-results-rfc-04.md](docs/adr/0017-tasks-and-results-rfc-04.md) — Share a render between workers as RFC 04 says
+  - [0018-run-report-rfc-06.md](docs/adr/0018-run-report-rfc-06.md) — Report each run as RFC 06 says
 - **Domain Model**: [docs/domain-model.md](docs/domain-model.md) — the current classes and how they relate
 - **Code of Conduct**: Please review our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License**: Released under the [MIT License](LICENSE).

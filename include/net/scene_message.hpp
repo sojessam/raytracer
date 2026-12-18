@@ -9,8 +9,8 @@ namespace raytracer {
 
 // The `scene` message of RFC 04: the scene file and each distinct model it
 // names, once, under its exact `obj` string, all in base64. Read from the
-// controller's disk. Throws std::runtime_error if part 01 refuses the scene,
-// a model can't be read, or the message is over 64 MiB (RFC 03, rule 2).
+// controller's disk. Throws std::runtime_error if part 01 refuses the scene or
+// a model can't be read. The caller checks the 64 MiB limit (RFC 03, rule 2).
 Message sceneMessage(const std::filesystem::path &scenePath);
 
 // Reads a `scene` message with the rules of part 01, using only the models it

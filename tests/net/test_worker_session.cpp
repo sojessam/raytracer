@@ -5,6 +5,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
+#include <sstream>
 #include <string>
 #include <thread>
 
@@ -12,6 +13,7 @@ using raytracer::Connection;
 using raytracer::Listener;
 using raytracer::Message;
 using raytracer::RenderJob;
+using raytracer::Report;
 
 namespace {
 
@@ -21,6 +23,9 @@ const Message ready = {{"type", "ready"}};
 // The controller's session on one thread; the test plays the worker.
 struct Session {
   RenderJob job;
+  raytracer::RunClock clock;
+  std::ostringstream out;
+  raytracer::RunReport report{out, clock, {}, job.tiles()};
   Listener listener{0};
   Connection worker = Connection::to("127.0.0.1", listener.port());
   Connection controller = listener.accept();
@@ -30,17 +35,23 @@ struct Session {
       : job(width, height, tileSize) {}
   // The controller's end closes when the session ends, as in the controller.
   void start() {
+    report.joined("w", "group", "login");
     thread = std::thread([this, connection = std::move(controller)]() mutable {
       try {
-        raytracer::serveWorker(connection, job, scene);
+        raytracer::serveWorker(connection, "w", job, report, scene);
       } catch (const std::exception &) {
       }
     });
   }
-  ~Session() {
-    { const Connection closing = std::move(worker); } // The worker leaves.
-    thread.join();
+  // The worker leaves; the report's tasks once the session has ended.
+  Report tasks() {
+    { const Connection closing = std::move(worker); }
+    if (thread.joinable()) {
+      thread.join();
+    }
+    return report.json(0, 0, 0)["tasks"];
   }
+  ~Session() { tasks(); }
 
   Message ask(const Message &message) {
     raytracer::sendMessage(worker, message);
@@ -129,4 +140,50 @@ TEST_CASE("serveWorker says idle while other workers have the last tiles", "[net
   raytracer::receiveMessage(session.worker);
 
   REQUIRE(session.ask(ready)["type"] == "idle");
+}
+
+TEST_CASE("serveWorker reports each attempt's outcome", "[net]") {
+  Session session(1, 1);
+  session.start();
+  raytracer::receiveMessage(session.worker);
+
+  const Message task = session.ask(ready);
+  raytracer::sendMessage(session.worker,
+                         {{"type", "task-error"}, {"id", task["id"]}, {"reason", "busy"}});
+  session.ask(ready);
+  raytracer::sendMessage(session.worker, result(task, 1, "\x01"));
+  session.ask(ready);
+  raytracer::sendMessage(session.worker, result(task, 1, "\x01\x02\x03"));
+  session.ask(ready); // done
+
+  const Report attempts = session.tasks()[0]["attempts"];
+  REQUIRE(attempts.size() == 3);
+  REQUIRE(attempts[0]["outcome"] == "failed");
+  REQUIRE(attempts[1]["outcome"] == "rejected");
+  REQUIRE(attempts[2]["outcome"] == "kept");
+  REQUIRE(session.out.str().find("progress 1/1\n") != std::string::npos);
+}
+
+TEST_CASE("serveWorker reports a lost attempt when the worker leaves with it", "[net]") {
+  Session session(1, 1);
+  session.start();
+  raytracer::receiveMessage(session.worker);
+  session.ask(ready);
+
+  const Report attempt = session.tasks()[0]["attempts"][0];
+
+  REQUIRE(attempt["outcome"] == "lost");
+  REQUIRE(attempt.contains("last_message_ms"));
+  REQUIRE(session.job.take().has_value()); // The tile goes back to the job.
+}
+
+TEST_CASE("serveWorker returns once the job is stopped", "[net]") {
+  Session session(1, 1);
+  session.start();
+  raytracer::receiveMessage(session.worker);
+
+  session.job.stop();
+  session.thread.join();
+
+  REQUIRE_THROWS_AS(session.worker.read(1), raytracer::Disconnected);
 }

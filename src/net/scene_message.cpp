@@ -38,12 +38,7 @@ Message sceneMessage(const std::filesystem::path &scenePath) {
     throw std::runtime_error(scenePath.string() + ": " + error.what());
   }
 
-  Message message = {{"type", "scene"}, {"scene", encodeBase64(scene)}, {"files", files}};
-  if (const auto size = message.dump().size(); size > maxMessageSize) {
-    throw std::runtime_error("the scene message is " + std::to_string(size) +
-                             " bytes, over the 64 MiB limit");
-  }
-  return message;
+  return {{"type", "scene"}, {"scene", encodeBase64(scene)}, {"files", files}};
 }
 
 SceneFile readSceneMessage(const Message &message) {

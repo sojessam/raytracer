@@ -93,7 +93,7 @@ void Connection::write(std::string_view bytes) {
       if (errno == EINTR) {
         continue;
       }
-      throw systemError("send");
+      throw Disconnected(systemError("send").what());
     }
     bytes.remove_prefix(static_cast<std::size_t>(sent));
   }
@@ -108,13 +108,13 @@ std::string Connection::read(std::size_t size, Deadline deadline) {
     }
     const auto count = ::recv(_socket, bytes.data() + received, size - received, 0);
     if (count == 0) {
-      throw std::runtime_error("connection closed");
+      throw Disconnected("connection closed");
     }
     if (count < 0) {
       if (errno == EINTR) {
         continue;
       }
-      throw systemError("receive");
+      throw Disconnected(systemError("receive").what());
     }
     received += static_cast<std::size_t>(count);
   }

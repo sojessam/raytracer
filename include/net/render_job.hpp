@@ -26,15 +26,22 @@ public:
   // Cuts the image into tiles of at most tileSize by tileSize pixels.
   RenderJob(unsigned int width, unsigned int height, unsigned int tileSize = 64);
 
-  // A tile nobody has, which is now given out; nothing if there is none.
+  // A tile nobody has, which is now given out; nothing if there is none or
+  // the job is stopped.
   std::optional<Tile> take();
   // Gives a tile back to take again, unless it is complete.
   void release(const Tile &tile);
   // Places a tile's pixels, width * height * 3 bytes of RGB, rows from the
-  // top. The first result completes the tile: a later one changes nothing.
-  void complete(const Tile &tile, const std::string &rgb);
+  // top. The first result completes the tile: a later one changes nothing,
+  // and gets false.
+  bool complete(const Tile &tile, const std::string &rgb);
+  // Ends the render before it is finished: sessions then close (RFC 06).
+  void stop();
 
+  const std::vector<Tile> &tiles() const;
   bool finished() const;
+  // Finished or stopped: nothing more to serve.
+  bool over() const;
   Image image() const;
 
 private:
@@ -48,6 +55,7 @@ private:
   std::vector<Tile> _tiles;
   std::vector<State> _states;
   std::size_t _remaining;
+  bool _stopped = false;
   std::string _rgb;
 };
 

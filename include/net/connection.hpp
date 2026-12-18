@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstddef>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
@@ -11,8 +12,13 @@ namespace raytracer {
 // When a read must give up. No deadline: wait as long as the connection is open.
 using Deadline = std::optional<std::chrono::steady_clock::time_point>;
 
-// An open TCP connection, closed when destroyed. Throws std::runtime_error
-// when the peer closes, the network fails or the deadline passes.
+// The peer or the network closed the connection (RFC 06: `disconnect`).
+struct Disconnected : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+
+// An open TCP connection, closed when destroyed. Throws Disconnected when the
+// peer closes or the network fails, std::runtime_error when the deadline passes.
 class Connection {
 public:
   static Connection to(const std::string &host, unsigned short port);

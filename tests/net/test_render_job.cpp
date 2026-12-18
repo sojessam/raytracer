@@ -49,8 +49,8 @@ TEST_CASE("RenderJob places the first result of a tile only", "[net]") {
   REQUIRE(topRight.x == 1);
   REQUIRE(topRight.y == 0);
 
-  job.complete(topRight, "\x01\x02\xff");
-  job.complete(topRight, "\x09\x09\x09");
+  REQUIRE(job.complete(topRight, "\x01\x02\xff"));
+  REQUIRE_FALSE(job.complete(topRight, "\x09\x09\x09"));
   job.release(topRight);
 
   const auto pixel = job.image().pixel(1, 0);
@@ -82,4 +82,16 @@ TEST_CASE("RenderJob keeps every byte through its image", "[net]") {
   for (unsigned int value = 0; value < 256; ++value) {
     CHECK(raytracer::toByte(image.pixel(value, 0).r()) == value);
   }
+}
+
+TEST_CASE("RenderJob gives no tile once stopped, and is over", "[net]") {
+  RenderJob job(2, 1, 1);
+  REQUIRE_FALSE(job.over());
+
+  job.stop();
+
+  REQUIRE_FALSE(job.take().has_value());
+  REQUIRE(job.over());
+  REQUIRE_FALSE(job.finished());
+  REQUIRE(job.tiles().size() == 2);
 }

@@ -27,7 +27,7 @@ RenderJob::RenderJob(unsigned int width, unsigned int height, unsigned int tileS
 std::optional<Tile> RenderJob::take() {
   const std::lock_guard lock(_mutex);
   const auto free = std::find(_states.begin(), _states.end(), State::Free);
-  if (free == _states.end()) {
+  if (_stopped || free == _states.end()) {
     return std::nullopt;
   }
   *free = State::Given;
@@ -42,11 +42,11 @@ void RenderJob::release(const Tile &tile) {
   }
 }
 
-void RenderJob::complete(const Tile &tile, const std::string &rgb) {
+bool RenderJob::complete(const Tile &tile, const std::string &rgb) {
   const std::lock_guard lock(_mutex);
   State &state = _states[index(tile)];
   if (state == State::Complete) {
-    return;
+    return false;
   }
   for (unsigned int row = 0; row < tile.height; ++row) {
     const std::size_t from = static_cast<std::size_t>(row) * tile.width * 3;
@@ -55,11 +55,24 @@ void RenderJob::complete(const Tile &tile, const std::string &rgb) {
   }
   state = State::Complete;
   --_remaining;
+  return true;
 }
+
+void RenderJob::stop() {
+  const std::lock_guard lock(_mutex);
+  _stopped = true;
+}
+
+const std::vector<Tile> &RenderJob::tiles() const { return _tiles; }
 
 bool RenderJob::finished() const {
   const std::lock_guard lock(_mutex);
   return _remaining == 0;
+}
+
+bool RenderJob::over() const {
+  const std::lock_guard lock(_mutex);
+  return _remaining == 0 || _stopped;
 }
 
 Image RenderJob::image() const {

@@ -99,6 +99,9 @@ add_library(raytracer_core
     src/net/scene_message.cpp
     src/net/render_job.cpp
     src/net/worker_session.cpp
+    src/net/sha256.cpp
+    src/net/run_clock.cpp
+    src/net/run_report.cpp
     src/io/read_file.cpp
 )
 
@@ -185,6 +188,9 @@ if(BUILD_TESTING)
         tests/net/test_scene_message.cpp
         tests/net/test_render_job.cpp
         tests/net/test_worker_session.cpp
+        tests/net/test_sha256.cpp
+        tests/net/test_run_clock.cpp
+        tests/net/test_run_report.cpp
         tests/io/test_read_file.cpp
     )
 

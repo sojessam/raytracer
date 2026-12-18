@@ -1,6 +1,7 @@
 #include "net/worker_session.hpp"
 #include "net/base64.hpp"
 
+#include <chrono>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -33,12 +34,19 @@ std::optional<std::string> pixels(const Message &result, const Tile &tile) {
 
 } // namespace
 
-void serveWorker(Connection &connection, RenderJob &job, const Message &scene) {
+void serveWorker(Connection &connection, const std::string &workerId, RenderJob &job,
+                 RunReport &report, const Message &scene) {
   std::optional<Tile> given;
   try {
     sendMessage(connection, scene);
     for (;;) {
+      while (!connection.readable(std::chrono::milliseconds(100))) {
+        if (job.over()) {
+          return; // RFC 06: every connection closes when the run ends.
+        }
+      }
       const Message message = receiveMessage(connection);
+      report.heard(workerId);
       const std::string type = message["type"];
       if (type == "ready") {
         // A worker that has a task outstanding asks for nothing: no answer.
@@ -47,6 +55,7 @@ void serveWorker(Connection &connection, RenderJob &job, const Message &scene) {
         }
         given = job.take();
         if (given) {
+          report.sent(workerId, *given);
           sendMessage(connection, taskMessage(*given));
         } else if (job.finished()) {
           sendMessage(connection, {{"type", "done"}});
@@ -63,11 +72,13 @@ void serveWorker(Connection &connection, RenderJob &job, const Message &scene) {
           continue; // Not the task this worker has: nothing to place.
         }
         const auto rgb = type == "result" ? pixels(message, *given) : std::nullopt;
+        std::string outcome = type == "result" ? "rejected" : "failed";
         if (rgb) {
-          job.complete(*given, *rgb);
+          outcome = job.complete(*given, *rgb) ? "kept" : "late";
         } else {
           job.release(*given);
         }
+        report.ended(workerId, *given, outcome);
         given.reset();
       } else {
         throw std::runtime_error("unknown message type \"" + type + "\"");
@@ -76,6 +87,7 @@ void serveWorker(Connection &connection, RenderJob &job, const Message &scene) {
   } catch (...) {
     if (given) {
       job.release(*given);
+      report.ended(workerId, *given, "lost");
     }
     throw;
   }

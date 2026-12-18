@@ -19,7 +19,7 @@ void PngSaver::save(const Image &image, const std::string &filepath) {
   const unsigned int height = image.height();
 
   std::vector<unsigned char> pngBuffer;
-  pngBuffer.reserve(static_cast<std::size_t>(width) * height * 4);
+  pngBuffer.reserve(static_cast<std::size_t>(width) * height * 3);
 
   for (unsigned int y = 0; y < height; ++y) {
     for (unsigned int x = 0; x < width; ++x) {
@@ -27,12 +27,11 @@ void PngSaver::save(const Image &image, const std::string &filepath) {
       pngBuffer.push_back(toByte(c.r()));
       pngBuffer.push_back(toByte(c.g()));
       pngBuffer.push_back(toByte(c.b()));
-      pngBuffer.push_back(255); // Alpha channel: fully opaque
     }
   }
 
   unsigned int error =
-      lodepng::encode(filepath, pngBuffer, width, height, LCT_RGBA, 8);
+      lodepng::encode(filepath, pngBuffer, width, height, LCT_RGB, 8); // RFC 06: no alpha
   if (error != 0) {
     throw std::runtime_error("Failed to save PNG '" + filepath +
                              "': " + lodepng_error_text(error));
