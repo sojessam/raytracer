@@ -24,5 +24,5 @@ Proposed
 ## Consequences
 
 - A render shared between workers gives the same bytes as a local render: `toByte(byte / 255)` gives back the same byte for all 256 values.
-- Part 05 decides what happens to a slow or silent worker. Until then a tile stays with its worker until it comes back, is refused, or the connection closes. A worker that stays connected but silent keeps the controller from ending, after the image is saved.
+- Part 05 is still under review. The controller applies the client's recovery requirement by closing a connection after 15 seconds without a complete message and returning any unfinished tile for a later `ready`.
 - Part 07's comparison is not defined yet: a result that passes the format checks completes its tile.

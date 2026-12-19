@@ -91,6 +91,8 @@ void session(WorkerConnection worker, RenderJob &job, RunReport &report, const M
     reason = job.finished() ? "done" : "stopped";
   } catch (const Disconnected &) {
     reason = "disconnect";
+  } catch (const ReadTimeout &) {
+    reason = "timeout";
   } catch (const std::exception &error) {
     std::cerr << "Worker " << worker.id << " broke the protocol: " << error.what() << std::endl;
   }

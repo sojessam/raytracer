@@ -23,14 +23,14 @@ make run SCENE=path/to/scene.json OUTPUT=image.png
 ```
 
 The default scene is `assets/demo.json`, with output in `image.jpg`.
-Scene files follow the class [scene format](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/01-scene-format.md)
+Scene files follow the class [scene format](https://github.com/glassworks/raytracer-rfc/blob/final/rfc/01-scene-format.md)
 (RFC 01, version 1.0): spheres, planes and OBJ meshes. Mesh paths are relative to
 the scene file, in its folder or below it, and `position` places the model's origin. When Make uses Docker
 Compose, keep the scene, its models and the output under the project directory.
 
 A controller can share a render between workers over TCP, as the class
-[connection](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/03-connection.md) and
-[tasks](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/04-tasks-and-results.md) RFCs say:
+[connection](https://github.com/glassworks/raytracer-rfc/blob/final/rfc/03-connection.md) and
+[tasks](https://github.com/glassworks/raytracer-rfc/blob/42438537f6e1f28dec2c99ead4f6a7bd61eff2e5/rfc/04-tasks-and-results.md) RFCs say:
 
 ```bash
 ./build/raytracer controller 4242 assets/demo.json
@@ -42,14 +42,23 @@ rectangles to render, and saves the image when every rectangle is back. A worker
 started before its controller, or that loses it, connects again every second, and
 serves every render after it.
 
-As the [run report](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/06-run-report.md)
+The implementation uses the [final RFC snapshot](https://github.com/glassworks/raytracer-rfc/tree/final)
+and the later merged [Part 04 erratum](https://github.com/glassworks/raytracer-rfc/pull/30)
+and [Part 07 draft](https://github.com/glassworks/raytracer-rfc/pull/22).
+[Part 05 is still under review](https://github.com/glassworks/raytracer-rfc/pull/21).
+To meet the client's reassignment requirement, this controller closes a worker
+connection after 15 seconds without a complete message and makes any unfinished
+tile available on the next `ready` from another worker. A partial frame leaves
+the deadline unchanged.
+
+As the [run report](https://github.com/glassworks/raytracer-rfc/blob/final/rfc/06-run-report.md)
 RFC says, the controller prints `join`, `left` and `progress` lines during the render,
 then three `summary` lines. Each run leaves a folder `runs/YYYYMMDDTHHMMSSZ/` with
 `image.png` and `report.json`: every worker, task and attempt, with times in
 milliseconds since the start. `Ctrl+C` stops the run: the report is still written,
 with the status `failed`, and there is no image.
 
-The [acceptance](https://github.com/glassworks/raytracer-rfc/blob/main/rfc/07-acceptance.md)
+The [acceptance](https://github.com/glassworks/raytracer-rfc/blob/42438537f6e1f28dec2c99ead4f6a7bd61eff2e5/rfc/07-acceptance.md)
 RFC compares an image with its expected image. `make conformance` renders every scene of
 [`conformance/`](conformance/) and checks it with `node conformance/compare.mjs`
 (Node.js 20 or later).
