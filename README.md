@@ -30,11 +30,14 @@ Compose, keep the scene, its models and the output under the project directory.
 
 A controller can share a render between workers over TCP, as the class
 [connection](https://github.com/glassworks/raytracer-rfc/blob/final/rfc/03-connection.md) and
-[tasks](https://github.com/glassworks/raytracer-rfc/blob/42438537f6e1f28dec2c99ead4f6a7bd61eff2e5/rfc/04-tasks-and-results.md) RFCs say:
+[tasks](https://github.com/glassworks/raytracer-rfc/blob/42438537f6e1f28dec2c99ead4f6a7bd61eff2e5/rfc/04-tasks-and-results.md) RFCs specify.
+
+From the dev container, run `make build` once. Start the controller in one
+terminal and a worker in another.
 
 ```bash
-./build/raytracer controller 4242 assets/demo.json
-./build/raytracer worker 127.0.0.1 4242 GROUP LOGIN
+make controller SCENE=assets/demo.json PORT=4242
+make worker CONTROLLER=127.0.0.1:4242 GROUP=rayban LOGIN=alice
 ```
 
 The controller sends the scene and its models to each worker, gives them 64 by 64
