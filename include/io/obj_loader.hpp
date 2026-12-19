@@ -9,7 +9,8 @@
 
 namespace raytracer {
 
-// Reads OBJ vertex positions and faces with positive vertex indices.
+// Reads OBJ vertex positions and faces; negative indices count back from the
+// last vertex read (RFC 01).
 // Convex faces with more than three corners are triangulated in order.
 // Comments and non-geometry records are ignored.
 class ObjLoader {

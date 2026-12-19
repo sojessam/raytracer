@@ -54,6 +54,18 @@ TEST_CASE("ObjLoader keeps only the vertex index of v/vt/vn", "[obj]") {
   REQUIRE(mesh.size() == 1);
 }
 
+TEST_CASE("ObjLoader counts negative indices back from the last vertex",
+          "[obj]") {
+  // -3, -2 and -1 are the last three vertices: the triangle A, B, C.
+  std::istringstream input("v 9 9 9\nv 0 0 0\nv 4 0 0\nv 0 4 0\n"
+                           "f -3 -2 -1\n");
+
+  auto mesh = ObjLoader().read(input);
+
+  REQUIRE(mesh.size() == 1);
+  REQUIRE(mesh.hit(Ray(Vector(1, 1, -5), Vector(0, 0, 1))).has_value());
+}
+
 TEST_CASE("ObjLoader splits a quad into 2 triangles", "[obj]") {
   std::istringstream input("v 0 0 0\nv 4 0 0\nv 4 4 0\nv 0 4 0\n"
                            "f 1 2 3 4\n");
@@ -100,7 +112,7 @@ TEST_CASE("ObjLoader rejects incomplete faces and malformed indices", "[obj]") {
   const std::string vertices = "v 0 0 0\nv 4 0 0\nv 0 4 0\n";
   for (const std::string face :
        {"f 1 2", "f 1junk 2 3", "f xyz 2 3", "f 9999999999999999999999 2 3",
-        "f 0 2 3", "f -3 -2 -1"}) {
+        "f 0 2 3", "f -4 -2 -1"}) {
     CAPTURE(face);
     std::istringstream input(vertices + face + "\n");
 

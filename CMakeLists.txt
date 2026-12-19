@@ -55,7 +55,7 @@ FetchContent_MakeAvailable(stb)
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
 
-# JSON for scene files (v3.12.0, see ADR 0012).
+# JSON for scene files and network messages (v3.12.0, see ADR 0012 and 0016).
 FetchContent_Declare(
     nlohmann_json
     GIT_REPOSITORY https://github.com/nlohmann/json.git
@@ -89,6 +89,20 @@ add_library(raytracer_core
     src/material/lambert_shader.cpp
     src/material/mirror.cpp
     src/scene/scene.cpp
+    src/net/connection.cpp
+    src/net/listener.cpp
+    src/net/message.cpp
+    src/net/worker.cpp
+    src/net/controller.cpp
+    src/net/readable.cpp
+    src/net/base64.cpp
+    src/net/scene_message.cpp
+    src/net/render_job.cpp
+    src/net/worker_session.cpp
+    src/net/sha256.cpp
+    src/net/run_clock.cpp
+    src/net/run_report.cpp
+    src/io/read_file.cpp
 )
 
 target_include_directories(raytracer_core
@@ -96,11 +110,16 @@ target_include_directories(raytracer_core
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
+# Messages between controller and workers are JSON objects (ADR 0016); the
+# controller serves each worker on its own thread (ADR 0017).
+find_package(Threads REQUIRED)
 target_link_libraries(raytracer_core
+    PUBLIC
+        nlohmann_json::nlohmann_json
+        Threads::Threads
     PRIVATE
         lodepng
         stb
-        nlohmann_json::nlohmann_json
         project_warnings
 )
 
@@ -160,6 +179,19 @@ if(BUILD_TESTING)
         tests/material/test_flat_shader.cpp
         tests/material/test_lambert_shader.cpp
         tests/material/test_mirror.cpp
+        tests/net/test_connection.cpp
+        tests/net/test_listener.cpp
+        tests/net/test_message.cpp
+        tests/net/test_worker.cpp
+        tests/net/test_controller.cpp
+        tests/net/test_base64.cpp
+        tests/net/test_scene_message.cpp
+        tests/net/test_render_job.cpp
+        tests/net/test_worker_session.cpp
+        tests/net/test_sha256.cpp
+        tests/net/test_run_clock.cpp
+        tests/net/test_run_report.cpp
+        tests/io/test_read_file.cpp
     )
 
     target_link_libraries(raytracer_tests

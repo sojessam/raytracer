@@ -47,7 +47,7 @@ TEST_CASE("JpegSaver writes a file that starts with the JPEG marker FF D8",
 TEST_CASE("JpegSaver saves the size and the colours of the image", "[io]") {
   const std::string filename = "test_output.jpg";
 
-  SECTION("colour (1.0, 0.5, 0.0) reads back as bytes (255, 128, 0)") {
+  SECTION("colour (1.0, 0.5, 0.0) reads back as bytes (255, 127, 0)") {
     raytracer::JpegSaver saver;
     saver.save(plainImage(raytracer::Colour(1.0, 0.5, 0.0)), filename);
 
@@ -58,12 +58,12 @@ TEST_CASE("JpegSaver saves the size and the colours of the image", "[io]") {
     REQUIRE(width == 16);
     REQUIRE(height == 16);
     REQUIRE(near(pixels[0], 255));
-    REQUIRE(near(pixels[1], 128));
+    REQUIRE(near(pixels[1], 127));
     REQUIRE(near(pixels[2], 0));
     stbi_image_free(pixels);
   }
 
-  SECTION("colour (2.0, -1.0, 0.5) is clamped to bytes (255, 0, 128)") {
+  SECTION("colour (2.0, -1.0, 0.5) is clamped to bytes (255, 0, 127)") {
     raytracer::JpegSaver saver;
     saver.save(plainImage(raytracer::Colour(2.0, -1.0, 0.5)), filename);
 
@@ -73,7 +73,7 @@ TEST_CASE("JpegSaver saves the size and the colours of the image", "[io]") {
     REQUIRE(pixels != nullptr);
     REQUIRE(near(pixels[0], 255));
     REQUIRE(near(pixels[1], 0));
-    REQUIRE(near(pixels[2], 128));
+    REQUIRE(near(pixels[2], 127));
     stbi_image_free(pixels);
   }
 

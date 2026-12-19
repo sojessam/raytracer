@@ -15,7 +15,8 @@ Colour LambertShader::shade(const HitInfo &hit,
   const double diffuse = lighting.sunVisible
                              ? std::max(0.0, hit.normal.dot(lighting.toLight))
                              : 0.0;
-  return _colour * (lighting.ambient + (1.0 - lighting.ambient) * diffuse);
+  // RFC 02: colour x (ambient + N.L), not clamped until the pixel's byte.
+  return _colour * (lighting.ambient + diffuse);
 }
 
 Colour LambertShader::shade(const HitInfo &hit, const Light &light) const {

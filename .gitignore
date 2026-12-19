@@ -26,7 +26,8 @@ Thumbs.db
 *.dll
 *.exe
 
-# Output renders
+# Output renders, and the run folders of the controller (RFC 06)
+runs/
 *.ppm
 *.png
 *.jpg
@@ -34,3 +35,8 @@ Thumbs.db
 
 # Models are OBJ files: keep them, unlike compiled *.obj objects
 !assets/models/*.obj
+!tests/io/fixtures/models/*.obj
+
+# Expected images of the conformance suite (RFC 07)
+!conformance/*/expected.png
+!conformance/*/models/*.obj

@@ -3,7 +3,6 @@
 
 #include "lodepng.h"
 
-#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -20,12 +19,7 @@ void PngSaver::save(const Image &image, const std::string &filepath) {
   const unsigned int height = image.height();
 
   std::vector<unsigned char> pngBuffer;
-  pngBuffer.reserve(static_cast<std::size_t>(width) * height * 4);
-
-  auto toByte = [](double val) -> unsigned char {
-    double clamped = std::clamp(val, 0.0, 1.0);
-    return static_cast<unsigned char>(clamped * 255.0 + 0.5);
-  };
+  pngBuffer.reserve(static_cast<std::size_t>(width) * height * 3);
 
   for (unsigned int y = 0; y < height; ++y) {
     for (unsigned int x = 0; x < width; ++x) {
@@ -33,12 +27,20 @@ void PngSaver::save(const Image &image, const std::string &filepath) {
       pngBuffer.push_back(toByte(c.r()));
       pngBuffer.push_back(toByte(c.g()));
       pngBuffer.push_back(toByte(c.b()));
-      pngBuffer.push_back(255); // Alpha channel: fully opaque
     }
   }
 
-  unsigned int error =
-      lodepng::encode(filepath, pngBuffer, width, height, LCT_RGBA, 8);
+  // Always 8-bit RGB, without alpha (RFC 06): by default lodepng would pick a
+  // palette or fewer bits when the image has few colours.
+  lodepng::State state;
+  state.encoder.auto_convert = 0;
+  state.info_raw.colortype = LCT_RGB;
+  state.info_png.color.colortype = LCT_RGB;
+  std::vector<unsigned char> png;
+  unsigned int error = lodepng::encode(png, pngBuffer, width, height, state);
+  if (error == 0) {
+    error = lodepng::save_file(png, filepath);
+  }
   if (error != 0) {
     throw std::runtime_error("Failed to save PNG '" + filepath +
                              "': " + lodepng_error_text(error));
