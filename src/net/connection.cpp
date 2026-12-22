@@ -27,8 +27,10 @@ std::runtime_error systemError(const std::string &what) {
 // Returns once the socket has bytes to read; throws when the deadline passes.
 void waitUntil(int socket, std::chrono::steady_clock::time_point deadline) {
   using namespace std::chrono;
-  if (!readable(socket, duration_cast<milliseconds>(deadline - steady_clock::now()))) {
-    throw std::runtime_error("timed out");
+  const auto remaining = deadline - steady_clock::now();
+  if (remaining <= steady_clock::duration::zero() ||
+      !readable(socket, ceil<milliseconds>(remaining))) {
+    throw ReadTimeout("timed out");
   }
 }
 

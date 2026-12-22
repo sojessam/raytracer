@@ -1,6 +1,7 @@
 #include "net/worker_session.hpp"
 #include "net/base64.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <optional>
 #include <stdexcept>
@@ -35,20 +36,28 @@ std::optional<std::string> pixels(const Message &result, const Tile &tile) {
 } // namespace
 
 void serveWorker(Connection &connection, const std::string &workerId, RenderJob &job,
-                 RunReport &report, const Message &scene) {
+                 RunReport &report, const Message &scene,
+                 std::chrono::milliseconds silenceTimeout) {
+  using namespace std::chrono;
   std::optional<Tile> given;
   try {
     sendMessage(connection, scene);
+    auto deadline = steady_clock::now() + silenceTimeout;
     for (;;) {
-      while (!connection.readable(std::chrono::milliseconds(100))) {
+      while (!connection.readable(
+          std::min(milliseconds(100), ceil<milliseconds>(deadline - steady_clock::now())))) {
         if (job.over()) {
           return; // RFC 06: every connection closes when the run ends.
         }
+        if (steady_clock::now() >= deadline) {
+          throw ReadTimeout("worker stopped sending complete messages");
+        }
       }
-      const Message message = receiveMessage(connection);
-      report.heard(workerId);
+      const Message message = receiveMessage(connection, deadline);
+      deadline = steady_clock::now() + silenceTimeout;
       const std::string type = message["type"];
       if (type == "ready") {
+        report.heard(workerId);
         // A worker that has a task outstanding asks for nothing: no answer.
         if (given) {
           continue;
@@ -68,6 +77,7 @@ void serveWorker(Connection &connection, const std::string &workerId, RenderJob 
         if (type == "task-error") {
           textField(message, "reason");
         }
+        report.heard(workerId);
         if (!given || id != given->id) {
           continue; // Not the task this worker has: nothing to place.
         }
@@ -86,8 +96,8 @@ void serveWorker(Connection &connection, const std::string &workerId, RenderJob 
     }
   } catch (...) {
     if (given) {
-      job.release(*given);
       report.ended(workerId, *given, "lost");
+      job.release(*given);
     }
     throw;
   }

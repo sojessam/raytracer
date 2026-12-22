@@ -17,8 +17,12 @@ struct Disconnected : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
+struct ReadTimeout : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+
 // An open TCP connection, closed when destroyed. Throws Disconnected when the
-// peer closes or the network fails, std::runtime_error when the deadline passes.
+// peer closes or the network fails, and ReadTimeout when the deadline passes.
 class Connection {
 public:
   static Connection to(const std::string &host, unsigned short port);

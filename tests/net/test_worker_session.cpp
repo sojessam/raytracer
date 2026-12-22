@@ -3,6 +3,7 @@
 #include "net/worker_session.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <chrono>
 #include <sstream>
@@ -34,11 +35,11 @@ struct Session {
   Session(unsigned int width, unsigned int height, unsigned int tileSize = 64)
       : job(width, height, tileSize) {}
   // The controller's end closes when the session ends, as in the controller.
-  void start() {
+  void start(std::chrono::milliseconds silenceTimeout = std::chrono::seconds(15)) {
     report.joined("w", "group", "login");
-    thread = std::thread([this, connection = std::move(controller)]() mutable {
+    thread = std::thread([this, silenceTimeout, connection = std::move(controller)]() mutable {
       try {
-        raytracer::serveWorker(connection, "w", job, report, scene);
+        raytracer::serveWorker(connection, "w", job, report, scene, silenceTimeout);
       } catch (const std::exception &) {
       }
     });
@@ -186,4 +187,25 @@ TEST_CASE("serveWorker returns once the job is stopped", "[net]") {
   session.thread.join();
 
   REQUIRE_THROWS_AS(session.worker.read(1), raytracer::Disconnected);
+}
+
+TEST_CASE("serveWorker releases a tile when a worker stops sending complete messages", "[net]") {
+  using namespace std::chrono;
+  const bool partialFrame = GENERATE(false, true);
+  Session session(1, 1);
+  session.start(milliseconds(300));
+  raytracer::receiveMessage(session.worker);
+  const auto task = session.ask(ready);
+  REQUIRE(task["type"] == "task");
+
+  if (partialFrame) {
+    session.worker.write(std::string("\x00\x00\x00\x20", 4)); // Length prefix only.
+  }
+
+  REQUIRE_THROWS_AS(session.worker.read(1, steady_clock::now() + seconds(3)),
+                    raytracer::Disconnected);
+  REQUIRE(session.tasks()[0]["attempts"][0]["outcome"] == "lost");
+  const auto reassigned = session.job.take();
+  REQUIRE(reassigned.has_value());
+  CHECK(reassigned->id == task.at("id").get<std::string>());
 }

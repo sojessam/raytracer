@@ -24,7 +24,7 @@ Proposed
 
 ## Consequences
 
-- Without part 05, a tile has one attempt at a time: `late` and `timeout` don't occur yet, and `cancelled` only in a stopped run. Part 05 adds them through the same `RunReport` methods.
+- A session that exceeds the silence deadline records `timeout` for the worker and `lost` for an unfinished attempt. Each tile has one attempt at a time.
 - `last_message_ms` is the last complete message of the worker, or its `welcome` if it sent nothing since.
-- A session that reads half a message when the run ends waits for the rest, like any read without a deadline: part 05 decides when a worker is silent.
+- A partial frame is bounded by the same silence deadline as a silent socket.
 - A worker's connection stays open while the run lasts, then closes: one that was idle may see a closed connection instead of `done`, and connects again 1 s later, as part 03 says.

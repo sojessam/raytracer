@@ -10,6 +10,11 @@ We want short, memorable commands like `make build` and `make test` that work wh
 
 We provide a root **`Makefile`** with everyday shortcuts: `make build`, `make start`, `make test`, `make clean`, and `make container`.
 
+After `make build`, `make controller SCENE=file PORT=port` and
+`make worker CONTROLLER=host:port GROUP=name LOGIN=login` start the
+corresponding modes of `raytracer`. Docker Compose publishes the controller's
+port when the target is run from the host.
+
 The Makefile detects if both `cmake` and `ninja` are installed on the host. If either is missing, it runs the commands inside the Dev Container via `docker compose`. Checking `cmake` alone is not enough: the build uses the Ninja generator, so a host with `cmake` but no `ninja` cannot build.
 
 ## Status
